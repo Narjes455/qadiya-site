@@ -205,7 +205,15 @@ details.prev summary{color:var(--muted);cursor:pointer;padding:8px 0;font-weight
       مثال في القاعدة:  codes/QD-7K2P : { story: "all", uses: 1 }
       وبدون Firebase تنقرأ من DEMO_CODES تحت (للتجربة فقط).
    ============================================================ */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBTJQz9Vef35eBD_9qkqGdnyOGdA8QFRWg",
+  authDomain: "qadiya-3c5d8.firebaseapp.com",
+  databaseURL: "https://qadiya-3c5d8-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "qadiya-3c5d8",
+  storageBucket: "qadiya-3c5d8.firebasestorage.app",
+  messagingSenderId: "1050003060936",
+  appId: "1:1050003060936:web:f67a6b5d84abe7d728cdfd"
+};
 const DEMO_CODES = {}; // أكواد التجربة محذوفة من النسخة المنشورة. الأكواد الحقيقية في Firebase تحت codes
 const PACKS = { pack1: { title: "المجموعة الأولى", price: 49 } };
 const BUY = pack => CONTACT + "?text=" + encodeURIComponent("السلام عليكم، أبي أشتري " + PACKS[pack].title + " من قضية (" + PACKS[pack].price + " ريال)" + (window.COOP ? COOP.creditText() : ""));
