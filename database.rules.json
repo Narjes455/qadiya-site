@@ -7,15 +7,16 @@
       }
     },
     "codes": {
+      ".read": "auth != null && auth.token.email == 'narjesalamri1@gmail.com'",
       "$code": {
         ".read": true,
-        ".write": "data.exists() && newData.exists() && newData.child('uses').val() === data.child('uses').val() - 1 && newData.child('story').val() === data.child('story').val()"
+        ".write": "(auth != null && auth.token.email == 'narjesalamri1@gmail.com') || (data.exists() && newData.exists() && newData.child('uses').val() === data.child('uses').val() - 1 && newData.child('story').val() === data.child('story').val() && newData.child('hints').val() === data.child('hints').val())"
       }
     },
     "vouchers": {
+      ".read": "auth != null && auth.token.email == 'narjesalamri1@gmail.com'",
       "$id": {
-        ".read": false,
-        ".write": "!data.exists() && newData.exists()"
+        ".write": "(auth != null && auth.token.email == 'narjesalamri1@gmail.com') || (!data.exists() && newData.exists())"
       }
     }
   }
