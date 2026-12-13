@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "codes": {
+      "$code": {
+        ".read": true,
+        ".write": "data.exists() && newData.exists() && newData.child('uses').val() === data.child('uses').val() - 1 && newData.child('story').val() === data.child('story').val()"
+      }
+    },
+    "vouchers": {
+      "$id": {
+        ".read": false,
+        ".write": "!data.exists() && newData.exists()"
+      }
+    }
+  }
+}

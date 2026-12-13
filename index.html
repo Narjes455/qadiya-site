@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قضية | لعبة غموض للجمعات</title>
+<meta name="claude:search" content="لعبة ألغاز وتحقيق جماعية بالعربي للجمعات بقسمين: «مين الفاعل؟» حيث كل لاعب بشخصية سرية وواحد منهم يكذب، و«حلّوها سوا» حيث الفريق يحل قضية على مراحل بالأدلة والتلميحات. تصميم داكن بطابع ملفات التحقيق، مع محفظة تلميحات وقسائم. تشبه Murder Mystery وغرف الهروب.">
+<meta name="description" content="قضية: لعبة غموض جماعية. كل واحد يستلم شخصية سرية، تنكشف الأدلة جولة بعد جولة، وبالنهاية تصوّتون: مين الفاعل؟">
+<meta name="theme-color" content="#0d0b10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0b10; --bg2:#16121b; --card:#1d1823; --line:#2e2636;
+  --text:#f3ece4; --muted:#a99fae; --red:#c8323c; --red2:#ff5a5f; --gold:#d9b46a;
+  --paper:#efe4cf; --ink:#2a1f16; --ok:#4fbf8a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:"Tajawal",system-ui,sans-serif;min-height:100%}
+body{background:
+  radial-gradient(120% 60% at 50% -10%,#3a1219 0%,transparent 60%),
+  radial-gradient(80% 50% at 100% 100%,#1d1430 0%,transparent 60%),var(--bg);background-attachment:fixed}
+#app{max-width:520px;margin:0 auto;padding:20px 18px 40px;min-height:100vh}
+h1,h2,h3,.kufi{font-family:"Reem Kufi","Tajawal",sans-serif;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:0}
+input{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* شعار */
+.logo{text-align:center;padding:34px 0 8px}
+.logo .mark{width:86px;height:86px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#ff6b6f,var(--red) 55%,#6d1219);box-shadow:0 0 0 6px #c8323c22,0 0 60px #c8323c55;position:relative}
+.logo .mark svg{width:44px;height:44px}
+.logo h1{font-size:54px;letter-spacing:1px;line-height:1}
+.logo p{color:var(--muted);margin-top:10px;font-size:17px}
+.tape{margin:18px auto 0;display:inline-block;background:var(--gold);color:#1a1208;font-weight:800;font-size:13px;padding:5px 14px;transform:rotate(-2deg);letter-spacing:.5px}
+
+/* أزرار */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px 18px;border-radius:16px;font-size:18px;font-weight:800;
+  background:var(--red);color:#fff;box-shadow:0 8px 24px #c8323c44;transition:transform .12s, filter .12s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text);box-shadow:none}
+.btn.gold{background:var(--gold);color:#1a1208;box-shadow:0 8px 24px #d9b46a33}
+.btn.small{padding:11px 14px;font-size:15px;border-radius:12px;width:auto}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.stack{display:grid;gap:12px}
+.mt{margin-top:18px}.mt2{margin-top:28px}
+.row{display:flex;gap:10px;align-items:center}
+.back{background:none;color:var(--muted);font-size:15px;padding:6px 0;margin-bottom:6px}
+
+/* بطاقات */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.title{font-size:26px;margin:6px 0 6px}
+.sub{color:var(--muted);font-size:16px;line-height:1.7}
+.story{position:relative;overflow:hidden;border-radius:20px;padding:20px;border:1px solid var(--line);
+  background:linear-gradient(160deg,#2a1820,#17121c);cursor:pointer;text-align:right;width:100%;color:var(--text)}
+.story h3{font-size:22px}
+.story .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:13px;padding:5px 10px;border-radius:99px;background:#ffffff10;color:var(--muted)}
+.chip.free{background:#4fbf8a22;color:var(--ok)}
+.chip.lock{background:#d9b46a22;color:var(--gold)}
+.story.soon{opacity:.55;cursor:default}
+.pack{margin-top:18px;border-radius:20px;padding:18px;background:linear-gradient(150deg,#3a2a12,#1d1611);border:1.5px solid #d9b46a66}
+.pack .ptop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pack .ptop b{font-size:22px;display:block;color:var(--gold)}.pack .ptop span{color:var(--muted);font-size:14px}
+.pack .price{text-align:center;background:var(--gold);color:#1a1208;border-radius:14px;padding:6px 14px;line-height:1.1}
+.pack .price b{font-family:"Reem Kufi";font-size:30px;color:#1a1208!important}.pack .price span{color:#1a1208!important;font-weight:800}
+.pack ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pack li{background:#ffffff10;padding:6px 12px;border-radius:99px;font-size:14px}
+.pack li:before{content:"🔍 "}
+.pack.own{display:flex;justify-content:space-between;align-items:center;background:#4fbf8a14;border-color:#4fbf8a55}.pack.own b{color:var(--ok)}.pack.own span{color:var(--muted);font-size:14px}
+.stamp{position:absolute;left:-34px;top:18px;transform:rotate(-38deg);background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:4px 40px}
+
+/* خطوات */
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.step b{display:grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--red);font-size:16px}
+.step p{line-height:1.7;font-size:16px}
+
+/* إدخال */
+.field{width:100%;padding:15px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);font-size:17px;outline:none}
+.field:focus{border-color:var(--red)}
+.names{display:grid;gap:10px}
+.nameRow{display:flex;gap:8px}
+.nameRow .x{background:#ffffff10;color:var(--muted);border-radius:12px;width:48px;font-size:20px}
+
+/* غرفة */
+.code{font-family:"Reem Kufi";font-size:44px;letter-spacing:10px;text-align:center;color:var(--gold)}
+.qr{background:#fff;border-radius:18px;padding:14px;width:220px;height:220px;margin:14px auto;display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pl{background:#ffffff0f;border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-weight:700}
+.pl.ok{border-color:var(--ok);color:var(--ok)}
+
+/* بطاقة الشخصية (ورقة ملف) */
+.dossier{background:var(--paper);color:var(--ink);border-radius:6px;padding:22px 20px 24px;position:relative;
+  box-shadow:0 18px 40px #0008;transform:rotate(-.6deg)}
+.dossier:before{content:"سرّي";position:absolute;top:14px;left:14px;border:2.5px solid var(--red);color:var(--red);font-weight:800;padding:2px 10px;transform:rotate(-12deg);font-size:15px;border-radius:4px}
+.dossier .clip{position:absolute;top:-12px;right:40px;width:22px;height:46px;border:4px solid #9aa0a6;border-radius:12px}
+.dossier h2{font-size:30px;margin-top:6px}
+.dossier .role{font-weight:700;color:#7a5a3a;margin-bottom:12px}
+.dossier h4{font-size:15px;margin-top:14px;color:#8b2a2a}
+.dossier p{line-height:1.8;font-size:16px}
+.dossier.culprit{background:#2a0f13;color:#ffe9e9;transform:rotate(.4deg)}
+.dossier.culprit h4{color:#ff8a8e}.dossier.culprit .role{color:#ffb3b5}
+
+/* أدلة */
+.roundHead{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px}
+.roundHead h2{font-size:28px}
+.timer{font-family:"Reem Kufi";font-size:22px;background:#ffffff10;padding:6px 14px;border-radius:12px;min-width:92px;text-align:center}
+.timer.low{color:var(--red2);background:#c8323c22}
+.clue{display:flex;gap:14px;align-items:flex-start;background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;margin-bottom:12px;
+  box-shadow:0 10px 24px #0006;animation:drop .5s cubic-bezier(.2,1.4,.4,1) both}
+.clue:nth-child(2){animation-delay:.12s}.clue:nth-child(3){animation-delay:.24s}.clue:nth-child(4){animation-delay:.36s}
+@keyframes drop{from{opacity:0;transform:translateY(-16px) rotate(-3deg)}to{opacity:1;transform:none}}
+.clue .ic{font-size:28px;line-height:1}
+.clue p{line-height:1.75;font-size:16.5px}
+.old{opacity:.6}
+details.prev{margin-bottom:14px}
+details.prev summary{color:var(--muted);cursor:pointer;padding:8px 0;font-weight:700}
+
+/* تصويت */
+.suspects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sus{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 10px;text-align:center;color:var(--text);font-size:17px;font-weight:800}
+.sus small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:4px}
+.sus.sel{border-color:var(--red);background:#c8323c22}
+.avatar{width:54px;height:54px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:24px;font-family:"Reem Kufi";background:#ffffff12}
+
+/* الكشف */
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar span{min-width:86px;font-weight:700}
+.bar i{display:block;height:24px;border-radius:8px;background:#ffffff22;transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.bar i.hot{background:var(--red)}
+.bar em{font-style:normal;color:var(--muted);min-width:20px}
+.reveal{text-align:center;padding:24px 0}
+.reveal .who{font-family:"Reem Kufi";font-size:46px;color:var(--red2);animation:pop .8s cubic-bezier(.2,1.6,.4,1) both;animation-delay:.3s}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.drum{font-size:22px;color:var(--muted);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.winners{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+
+/* نافذة */
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:18px;z-index:50;animation:fade .25s both}
+.modal .panel{width:100%;max-width:420px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;animation:fade .3s both}
+.pass{text-align:center;padding:40px 0}
+.pass .big{font-family:"Reem Kufi";font-size:40px;color:var(--gold);margin:14px 0}
+.note{font-size:14px;color:var(--muted);text-align:center;line-height:1.7}
+
+/* حلّوها سوا */
+.coopcard{background:linear-gradient(160deg,#12303a,#14202a)!important;border-color:#2b5b66!important}
+.walletbar{display:flex;justify-content:space-between;gap:8px;background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.walletbar span:last-child{color:var(--gold)}
+.cphead{display:flex;justify-content:space-between;align-items:center}
+.stages{display:flex;align-items:center;justify-content:center;margin-top:14px}
+.stages span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;font-weight:800;border:2px solid var(--line)}
+.stages span.cur{background:var(--gold);color:#1a1208;border-color:var(--gold)}.stages span.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.stages i{display:block;width:26px;height:3px;background:var(--line)}
+.evgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ev{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 10px;text-align:center;font-family:inherit;box-shadow:0 8px 18px #0005;transform:rotate(-.6deg)}
+.ev:nth-child(2n){transform:rotate(.8deg)}
+.ev .evi{display:block;font-size:30px}.ev b{display:block;font-size:15px;margin-top:6px}.ev small{display:block;color:#8b2a2a;font-size:12px;margin-top:4px;font-weight:700}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.qbox h3{font-size:19px;line-height:1.6}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{background:#ffffff0d;border:2px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font-size:16px;font-weight:700;text-align:right}
+.opt.sel{border-color:var(--gold);background:#d9b46a22}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hints{display:grid;gap:8px}.hint{background:#d9b46a1c;border:1px dashed var(--gold);border-radius:12px;padding:12px;line-height:1.7}.hint b{display:block;color:var(--gold);font-size:13px}
+.evmodal{max-height:85vh;overflow:auto}
+.ph{background:#111;border-radius:12px;height:170px;display:grid;place-items:center;position:relative}.phimg{font-size:72px}.phts{position:absolute;bottom:8px;left:10px;color:#ffd27a;font-family:monospace;font-size:14px}
+.evp{line-height:1.9;margin-top:10px}
+.wa{background:#0b141a;border-radius:12px;padding:10px;display:grid;gap:8px}
+.msg{background:#1f2c34;border-radius:10px;padding:8px 10px;max-width:88%}.msg b{display:block;color:#53bdeb;font-size:13px}.msg span{display:block;line-height:1.7}.msg i{display:block;font-style:normal;color:#8696a0;font-size:11px;text-align:left}
+.evt{width:100%;border-collapse:collapse;font-size:14px}.evt th,.evt td{border:1px solid var(--line);padding:8px;text-align:center}.evt th{background:#ffffff10}
+.paperdoc{background:var(--paper);color:var(--ink);border-radius:8px;padding:14px}.paperdoc p{line-height:1.9;border-bottom:1px dashed #2a1f1622;padding:4px 0}
+.voice{background:#1f2c34;border-radius:14px;padding:12px}.vrow{display:flex;align-items:center;gap:10px}.play{width:38px;height:38px;border-radius:50%;background:#00a884;display:grid;place-items:center}
+.wave{display:flex;align-items:center;gap:3px}.wave i{width:3px;background:#8696a0;border-radius:2px;display:block}.voice small{color:#8696a0}
+.rcpt{background:#fff;color:#222;border-radius:6px;padding:14px;font-family:monospace;border-top:6px dashed #ddd}.rcpt div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dotted #ccc}
+.say{background:#ffffff0d;border-right:4px solid var(--gold);border-radius:8px;padding:12px}
+.popc{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.starsrow{font-size:52px;margin:6px 0}.starsrow span{color:#ffffff22;display:inline-block;animation:pop .5s both}.starsrow span.on{color:#ffd27a;text-shadow:0 0 20px #ffd27a88}
+.voucher{background:linear-gradient(135deg,#d9b46a,#b88a3a);color:#1a1208;border-radius:18px;padding:18px;text-align:center;display:grid;gap:4px}
+.voucher b{font-family:"Reem Kufi";font-size:40px}.voucher code{background:#1a120822;padding:2px 8px;border-radius:6px;font-weight:800;letter-spacing:1px}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}.wbox small{color:var(--muted)}.wbox b{display:block;font-size:24px;margin-top:6px}
+.vrowx{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}.vrowx code{color:var(--gold)}
+.foot{text-align:center;color:#6f6676;font-size:13px;margin-top:36px}
+.foot a{color:#8f8496}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/* ============================================================
+   الإعدادات
+   ------------------------------------------------------------
+   ١) للعب "كل واحد بجواله" حطي إعدادات Firebase هنا
+      (Realtime Database). لو تركتيها null يشتغل وضع "جوال واحد" بس.
+   ٢) أكواد التفعيل: مع Firebase تنقرأ من codes/{الكود}
+      مثال في القاعدة:  codes/QD-7K2P : { story: "all", uses: 1 }
+      وبدون Firebase تنقرأ من DEMO_CODES تحت (للتجربة فقط).
+   ============================================================ */
+const FIREBASE_CONFIG = null;
+const DEMO_CODES = {}; // أكواد التجربة محذوفة من النسخة المنشورة. الأكواد الحقيقية في Firebase تحت codes
+const PACKS = { pack1: { title: "المجموعة الأولى", price: 49 } };
+const BUY = pack => CONTACT + "?text=" + encodeURIComponent("السلام عليكم، أبي أشتري " + PACKS[pack].title + " من قضية (" + PACKS[pack].price + " ريال)" + (window.COOP ? COOP.creditText() : ""));
+const ROUND_MINUTES = 6;
+const CONTACT = "https://wa.me/966556211944";
+
+/* ============================================================
+   القصص
+   ============================================================ */
+const STORIES = [
+{
+  id: "milka",
+  title: "ليلة الملكة",
+  tagline: "عقد الجدة الألماس اختفى… والكهرب طفى عشر دقايق بس",
+  free: true, min: 4, max: 6, minutes: "٤٥–٦٠",
+  intro: "الليلة ملكة سارة في استراحة العائلة. الجدة لطيفة جابت عقدها الألماس هدية للعروس، وحطّته في علبته المخملية بغرفة العروس.\n\nالساعة ٩:١٠ طفى الكهرب فجأة، ورجع بعد عشر دقايق. ولما راحت الجدة تجيب العلبة الساعة ٩:٣٠… كانت فاضية.\n\nالباب مقفل وما فيه كسر. واحد منكم يعرف وين العقد.",
+  characters: [
+    { id:"haifa", name:"هيفاء", role:"منسّقة الحفل", req:true, culprit:true,
+      who:"منسّقة الحفلات اللي جابتها أم فهد. معك نسخة من مفتاح غرفة العروس عشان التجهيزات.",
+      did:"أول ما طفى الكهرب قلتِ للطباخة: «بشيك على المولّد» وطلعتِ من المطبخ. رحتِ لغرفة العروس بمفتاحك، أخذتِ العقد ورجعتِ قبل يرجع الكهرب.",
+      secret:"أنتِ اللي أخذتِ العقد. شغلك متعثّر وعليك التزامات. وفي الظلام انقطعت إسوارتك اللؤلؤ وطاحت منها حبّات في الغرفة.",
+      goal:"لا تنكشفين. قصتك: «كنت في المطبخ طول الانقطاع». وحاولي توجّهين الشك على اللي كان معه مفتاح غيرك." },
+    { id:"reem", name:"ريم", role:"صديقة العروس والمصوّرة", req:true,
+      who:"أقرب صديقة لسارة، وماسكة الكاميرا طول الليلة.",
+      did:"وقت الانقطاع كنتِ في الممر اللي يودّي لغرفة العروس تصوّرين بالفلاش عشان تضبطين الإضاءة.",
+      secret:"شفتِ ظل شخص يمشي بسرعة جهة غرفة العروس، وسمعتِ صوت حبّات صغيرة تتناثر على البلاط. ما تبين تتهمين أحد وأنتِ مو متأكدة.",
+      goal:"اكتشفي مين الظل. صورك فيها تفاصيل… شاركيها بذكاء ولا تكشفين كل شي من أول جولة." },
+    { id:"jood", name:"جود", role:"بنت عم العروس", req:true,
+      who:"بنت عم سارة، وجاية من الرياض مخصوص للملكة.",
+      did:"الساعة ٨:٤٥ أخذتِ مفتاح أم فهد ودخلتِ غرفة العروس، ورجّعتِ المفتاح ٨:٥٥. ووقت الانقطاع كنتِ في دورة المياه لحالك.",
+      secret:"دخلتِ الغرفة عشان تخبين هدية مفاجأة لسارة تحت السرير: ألبوم صور طفولتها. ما تبين أحد يعرف عشان ما تخرب المفاجأة.",
+      goal:"دافعي عن نفسك بدون ما تكشفين المفاجأة إلا إذا اضطريتِ. تذكّري: العقد كان موجود الساعة ٩:٠٠، يعني بعد ما طلعتِ." },
+    { id:"umfahad", name:"أم فهد", role:"عمّة العروس ومنظّمة الحفل", req:true,
+      who:"عمّة سارة، وأنتِ اللي رتّبتِ الحفل كله وجبتِ المنسّقة.",
+      did:"عطيتِ مفتاحك لجود ٨:٤٥ ورجع لك ٨:٥٥. ووقت الانقطاع كنتِ برا تتكلمين بالجوال مع صاحب القاعة على الفاتورة.",
+      secret:"تلبسين عقد لؤلؤ كبير، وتخافين أحد يربطه بالموضوع. وما تبين أحد يعرف إن الحفل طلع أغلى من الميزانية.",
+      goal:"ساعدي في كشف الفاعل. أنتِ اللي جبتِ هيفاء… وسمعتها مرة تشتكي إن شغلها واقف." },
+    { id:"nouf", name:"نوف", role:"صاحبة الكيترنق", req:false,
+      who:"صاحبة مشروع الكيترنق اللي مسوي العشاء. هيفاء هي اللي تجيب لك أغلب زباينك.",
+      did:"وقت الانقطاع كنتِ في المطبخ تحاولين تنقذين الأكل.",
+      secret:"هيفاء طلعت من المطبخ أول ما طفى الكهرب وقالت: «بشيك على المولّد»، ورجعت قبل يرجع الكهرب بشوي ويدها تحت عبايتها. خايفة تقولين هالشي لأنها مصدر رزقك.",
+      goal:"قرري متى تتكلمين. الحقيقة مهمة… بس مو سهلة." },
+    { id:"sultan", name:"سلطان", role:"أخو العروس", req:false,
+      who:"أخو سارة، ومسؤول عن الكهرب والمولّد في الاستراحة.",
+      did:"من لحظة ما طفى الكهرب كنت عند المولّد برا، والحارس كان معك طول الوقت.",
+      secret:"الكهرب طفى بسببك: شغّلت دفايات زيادة وحمّلت المولّد. ما تبي أحد يعرف لأن أمك وصّتك عليه.",
+      goal:"ساعد في كشف الفاعل. وانتبه: محد جاك عند المولّد طول الانقطاع." }
+  ],
+  rounds: [
+    { title:"الجولة الأولى: مسرح الجريمة", clues:[
+      { ic:"📸", t:"صورة الجدة الساعة ٩:٠٠ بالضبط: العقد داخل علبته في غرفة العروس." },
+      { ic:"⚡", t:"الكهرب طفى من ٩:١٠ إلى ٩:٢٠. ولما رجع، محد انتبه لشي غريب." },
+      { ic:"🔑", t:"باب الغرفة ما انكسر. فيه ثلاث نسخ من المفتاح: مع العروس، ومع أم فهد، ومع المنسّقة هيفاء." },
+      { ic:"⚪", t:"على أرضية الغرفة لقوا حبّة لؤلؤ صغيرة… مو من عقد الجدة." }
+    ]},
+    { title:"الجولة الثانية: الشهود", clues:[
+      { ic:"👰", t:"العروس: «مفتاحي كان في شنطتي على الكوشة، والكل شافني جالسة طول الوقت»." },
+      { ic:"🛡️", t:"الحارس: «سلطان كان معي عند المولّد من أول ما طفى الكهرب لين رجع، ومحد جانا»." },
+      { ic:"📷", t:"صورة ريم بالفلاش ٩:١٤: طرف عباية سوداء عند باب غرفة العروس، ومعها خيط بطاقة تعريف." },
+      { ic:"🕰️", t:"مفتاح أم فهد كان مع جود من ٨:٤٥ إلى ٨:٥٥ بس، يعني قبل صورة العقد الأخيرة." }
+    ]},
+    { title:"الجولة الثالثة: الدليل الحاسم", clues:[
+      { ic:"🔍", t:"حبّة اللؤلؤ صغيرة ومثقوبة من الجنب: من إسوارة، مو من عقد. وعقد أم فهد لؤلؤه كبير وما ينقصه شي." },
+      { ic:"🖼️", t:"في صور أول الحفل إسوارة هيفاء اللؤلؤ كاملة… وفي صور آخر الحفل ناقصة." },
+      { ic:"🍽️", t:"الطباخة: «اللي معها بطاقة تعريف في الحفل شخص واحد بس: المنسّقة»." }
+    ]}
+  ],
+  solution: "هيفاء المنسّقة هي اللي أخذت العقد.\n\nأول ما طفى الكهرب طلعت من المطبخ بحجة المولّد، بس الحارس يؤكد إن محد جاهم. فتحت غرفة العروس بنسختها من المفتاح، وفي الظلام انقطعت إسوارتها وطاحت حبّة لؤلؤ. وصورة ريم ٩:١٤ لقطت عبايتها وخيط بطاقة التعريف، وهي الوحيدة اللي لابسة بطاقة.\n\nأما جود فدخلت قبل الساعة ٩:٠٠ تخبي ألبوم مفاجأة، وسلطان كان عند المولّد، وأم فهد كانت برا على الجوال."
+},
+{
+  id: "mazraa", pack: "pack1",
+  title: "عشاء المزرعة",
+  tagline: "أبو ناصر نام فجأة بعد القهوة… ولما صحى كان صك المزرعة مختفي",
+  min: 4, max: 6, minutes: "٤٥–٦٠",
+  intro: "أبو ناصر جمع العائلة على العشاء في مزرعته، وقال لهم: «قررت أبيع المزرعة».\n\nبعد العشاء صبّوا القهوة، وبعد الفنجال الثاني نام أبو ناصر فجأة على الكنب الساعة ٩:٤٠، وما صحى إلا ١٠:٣٠.\n\nأول ما صحى راح لمكتبه… ولقى الدرج مفتوح وصك المزرعة الأصلي مختفي. والمفتاح كان في جيبه طول الوقت.",
+  characters: [
+    { id:"saad", name:"العم سعد", role:"أخو أبو ناصر", req:true, culprit:true,
+      who:"أخو أبو ناصر الصغير. ساكن في الخرج، وكنتوا شركاء في المزرعة من زمان.",
+      did:"قلت «خلوني أصب لأخوي» وحطيت حبة من منوّمك في فنجاله الثاني. ولما نام جبت بطانية من سيارتك وغطيته فيها، وأخذت المفتاح من جيبه، وفتحت الدرج، وخبيت الصك في سيارتك. ورجعت المفتاح بالجيب الثاني بالغلط.",
+      secret:"أنت اللي أخذت الصك. تعتبر إن نص المزرعة لك من اتفاق قديم بينكم ما انكتب، ولو باعها بيضيع حقك.",
+      goal:"لا تنكشف. وجّه الشك على عبير الصيدلانية، وعلى فهد لأن البيع بيقطع رزقه." },
+    { id:"muneera", name:"منيرة", role:"بنت أبو ناصر", req:true,
+      who:"البنت الكبيرة، وأكثر وحدة متعلقة بالمزرعة لأنك تربيتي فيها.",
+      did:"كنتِ في الصالة طول السهرة، وانتبهتِ إن عمك سعد أصر يصب لأبوك الفنجال الثاني بنفسه.",
+      secret:"ضد البيع تماماً. والأسبوع الماضي صوّرتِ الصك بجوالك بدون ما أحد يدري عشان تعرضينه على محامي.",
+      goal:"اكتشفي مين أخذ الصك. وانتبهي: لو انكشف إنك صوّرتِ الصك بيشكون فيك أول وحدة." },
+    { id:"nasser", name:"ناصر", role:"الولد الكبير", req:true,
+      who:"الولد الكبير. عندك مشروع جديد يحتاج فلوس.",
+      did:"من ٩:٤٥ إلى ٩:٥٥ كنت برا عند السيارات تكلم مشاري الوسيط بالجوال عن السعر.",
+      secret:"أنت اللي أقنعت أبوك يبيع المزرعة، ومتفق مع الوسيط على المشتري من قبل العشاء.",
+      goal:"دافع عن نفسك. أنت تبي البيع يتم، فليش تسرق الصك؟ بس لا تكشف اتفاقك مع الوسيط بسهولة." },
+    { id:"abeer", name:"عبير", role:"زوجة ناصر · صيدلانية", req:true,
+      who:"زوجة ناصر، وتشتغلين صيدلانية في الرياض.",
+      did:"كنتِ في المطبخ أغلب الوقت ترتبين الحلا مع منيرة وتطلعين وتدخلين.",
+      secret:"في شنطتك أدوية حساسية، وقبل العشاء صار بينك وبين أبو ناصر نقاش حاد على موضوع البيع.",
+      goal:"أنتِ أول وحدة بيشكون فيها لأنك صيدلانية. أثبتي إن أدويتك ما لها علاقة، ودوري على الفاعل." },
+    { id:"fahad", name:"فهد", role:"مدير المزرعة", req:false,
+      who:"مدير المزرعة من عشر سنين، وساكن في غرفة جنب الإسطبل.",
+      did:"الساعة ٩:٥٠ دخلت الصالة تسأل عن العلف، وشفت أحد يغطي أبو ناصر ببطانية. الإضاءة كانت خفيفة وما ميّزته. وقبل العشاء دخلت المكتب تجيب فواتير.",
+      secret:"لو انباعت المزرعة بتخسر شغلك وسكنك.",
+      goal:"قل وش شفت بالوقت المناسب. وانتبه: دخولك للمكتب قبل العشاء يخليك مشبوه." },
+    { id:"mishari", name:"مشاري", role:"الوسيط العقاري", req:false,
+      who:"الوسيط اللي بيبيع المزرعة، وجاي العشاء بدعوة من ناصر.",
+      did:"من ٩:٤٥ إلى ٩:٥٥ كنت برا تكلم ناصر بالجوال وأنت واقف عند البوابة، وبعدها دخلت.",
+      secret:"عمولتك من البيعة كبيرة، ومتفق مع ناصر من قبل.",
+      goal:"ساعد تكشف الفاعل، لأن بدون الصك ما فيه بيعة." }
+  ],
+  rounds: [
+    { title:"الجولة الأولى: المكتب", clues:[
+      { ic:"☕", t:"أبو ناصر نام ٩:٤٠ بعد الفنجال الثاني، وصحى ١٠:٣٠. القهوة من نفس الدلة للكل، ومحد غيره نعس." },
+      { ic:"🔑", t:"مفتاح الدرج كان في جيب ثوبه اليمين. ولما صحى لقاه في الجيب اليسار." },
+      { ic:"📜", t:"الدرج مفتوح بالمفتاح، ما فيه كسر، والصك الأصلي مختفي." },
+      { ic:"🛋️", t:"لما صحى كان متغطي ببطانية رمادية… وهو ما يتذكر إنه تغطى." }
+    ]},
+    { title:"الجولة الثانية: الشهود", clues:[
+      { ic:"🧕", t:"منيرة: «الفنجال الثاني ما صبّه أبوي بنفسه. واحد قال: خلوني أصب لأخوي»." },
+      { ic:"📱", t:"سجل المكالمات: ناصر ومشاري كانوا على الخط من ٩:٤٥ إلى ٩:٥٥، وحارس البوابة شافهم برا." },
+      { ic:"👨‍🌾", t:"فهد: «٩:٥٠ شفت أحد يغطي أبو ناصر ببطانية، بس الإضاءة كانت خفيفة»." },
+      { ic:"💊", t:"شنطة عبير فيها أدوية… كلها حساسية، وعلبها مختومة ما انفتحت." }
+    ]},
+    { title:"الجولة الثالثة: الدليل الحاسم", clues:[
+      { ic:"🧾", t:"في سلة المطبخ شريط منوّم فاضي، عليه ملصق صيدلية في الخرج." },
+      { ic:"🏷️", t:"البطانية الرمادية عليها شعار «مؤسسة سعد للنقليات»… واللي جاب بطانية من سيارته الليلة شخص واحد." },
+      { ic:"🚗", t:"فهد: «لما طلعت أتأكد من البوابة، شفت باب سيارة العم سعد ينقفل الساعة ١٠:٠٠ ومحد حوله»." }
+    ]}
+  ],
+  solution: "العم سعد هو اللي أخذ الصك.\n\nأصر يصب لأخوه الفنجال الثاني وحط فيه منوّم من صيدلية في الخرج، وهو ساكن هناك. ولما نام أبو ناصر غطاه ببطانية من سيارته عليها شعار مؤسسته، وأخذ المفتاح وفتح الدرج، وخبى الصك في سيارته، ورجّع المفتاح في الجيب الغلط.\n\nناصر ومشاري كانوا برا على المكالمة، وأدوية عبير مختومة، وفهد هو اللي شاف البطانية. والسبب: سعد يعتبر نص المزرعة حقه من اتفاق قديم ما انكتب."
+},
+{
+  id: "barr", pack: "pack1",
+  title: "خيمة البر",
+  tagline: "صندوق فلوس الرحلة اختفى من الخيمة… ليلة المطر",
+  min: 4, max: 6, minutes: "٤٥–٦٠",
+  intro: "رحلة البر السنوية، وكل وحدة دفعت نصيبها في صندوق الرحلة: ٢٤٠٠ ريال، في صندوق بقفل أرقام داخل خيمة ليان.\n\nالساعة ١١:٠٠ بالليل نزل مطر قوي، والكل ركض للخيمة الكبيرة. ووقف المطر ١١:٤٠.\n\nولما رجعت ليان لخيمتها… كان الصندوق مفتوح وفاضي.",
+  characters: [
+    { id:"ghada", name:"غادة", role:"صاحبة السيارة", req:true, culprit:true,
+      who:"أنتِ اللي جبتِ أغلب البنات بسيارتك، ومفتاح السيارة معك.",
+      did:"الساعة ١١:١٥ قلتِ «بروح دورة المياه» وأخذتِ الكشاف الأحمر. رحتِ لخيمة ليان، وفتحتِ القفل بتاريخ ميلادها، وأخذتِ الفلوس وحطيتيها مع الكشاف في شنطة سيارتك، ورجعتِ ١١:٢٥ وجاكيتك مبلول.",
+      secret:"أنتِ اللي أخذتِ الفلوس. عليك دين لازم تسددينه هالأسبوع، وناوية ترجعينها قبل ما أحد ينتبه.",
+      goal:"لا تنكشفين. قولي إنك كنتِ في دورة المياه، ووجّهي الشك على رهف لأن نعالها نفس نعالك." },
+    { id:"layan", name:"ليان", role:"أمينة الصندوق", req:true,
+      who:"أنتِ اللي تجمعين فلوس الرحلة كل سنة، والصندوق في خيمتك.",
+      did:"من ١١:٠٠ إلى ١١:٤٠ كنتِ في الخيمة الكبيرة مع البنات، وما طلعتِ أبداً.",
+      secret:"رقم القفل تاريخ ميلادك، وقلتيه مرة قدام الكل وأنتم تضحكون. ومحرجة من هالشي.",
+      goal:"لازم ترجعين الفلوس. ولو انكشف إنك قلتِ الرقم قدام الكل، بيلومونك أنتِ بعد." },
+    { id:"rahaf", name:"رهف", role:"منظّمة الرحلة", req:true,
+      who:"أنتِ اللي رتبتِ الرحلة واخترتِ المكان.",
+      did:"الساعة ١١:٣٠ طلعتِ دقيقتين تشيكين على خيمتك وتربطين الحبال لأن الهوا شديد، وكانت ثانية وحدة طالعة قبلك.",
+      secret:"لابسة نعال بنقشة نجوم من نفس المحل اللي شرت منه غادة وشوق. ومقاس رجلك ٤١.",
+      goal:"آثار النعال قدام خيمة ليان بتخليك مشبوهة. دافعي عن نفسك، وتذكّري مين طلعت قبلك." },
+    { id:"dana", name:"دانة", role:"مسؤولة الحطب", req:true,
+      who:"أنتِ مسؤولة النار والحطب في الرحلة.",
+      did:"الساعة ١١:١٠ طلعتِ تجيبين حطب من السيارة، ورجعتِ بعد ٥ دقايق مبلولة والحطب معك والكل شافك.",
+      secret:"وأنتِ راجعة لمحتِ ضوء كشاف أحمر يتحرك جهة الخيام، وما تبين تتهمين أحد وأنتِ مو متأكدة.",
+      goal:"اربطي ضوء الكشاف بالشخص الصح. الكشاف الأحمر كان في الخيمة الكبيرة… مين أخذه؟" },
+    { id:"shog", name:"شوق", role:"المصوّرة", req:false,
+      who:"مصوّرة الرحلة، وجوالك ما يطيح من يدك.",
+      did:"كنتِ في الخيمة الكبيرة تصورين البنات تحت صوت المطر طول الوقت.",
+      secret:"عندك نعال نجوم مثل غادة ورهف، ومقاسك ٣٦. وفي فيديو صورتيه ١١:١٨ يبان إن غادة مو موجودة في الخيمة.",
+      goal:"فيديوهاتك فيها جواب. اختاري متى تعرضينها." },
+    { id:"maha", name:"مها", role:"صانعة الشاي", req:false,
+      who:"أنتِ اللي ما تخلّين الشاي يبرد في أي رحلة.",
+      did:"كنتِ تسوين الشاي عند باب الخيمة الكبيرة طول المطر، وتشوفين مين يطلع ومين يدخل.",
+      secret:"شفتِ غادة طالعة ١١:١٥ ومعها الكشاف الأحمر، وقالت «دورة المياه». بس دورة المياه في الجهة الثانية.",
+      goal:"قولي وش شفتِ. أنتِ أكثر وحدة تعرف تحركات البنات." }
+  ],
+  rounds: [
+    { title:"الجولة الأولى: الخيمة", clues:[
+      { ic:"🌧️", t:"المطر بدأ ١١:٠٠ ووقف ١١:٤٠. الكل كان في الخيمة الكبيرة… أغلب الوقت." },
+      { ic:"🔢", t:"قفل الصندوق مفتوح بالرقم الصحيح، ما انكسر. يعني اللي فتحه يعرف الرقم." },
+      { ic:"👣", t:"قدام خيمة ليان آثار نعال بنقشة نجوم في الطين، رايحة وراجعة." },
+      { ic:"🔦", t:"الكشاف الأحمر اختفى من الخيمة الكبيرة أثناء المطر، وللحين ما رجع." }
+    ]},
+    { title:"الجولة الثانية: من طلع؟", clues:[
+      { ic:"🪵", t:"دانة طلعت ١١:١٠ تجيب الحطب ورجعت ١١:١٥ والحطب معها. الكل شافها." },
+      { ic:"🚻", t:"وحدة طلعت ١١:١٥ وقالت «دورة المياه»، ورجعت ١١:٢٥. ورهف طلعت ١١:٣٠ دقيقتين بس." },
+      { ic:"👟", t:"ثلاث منكم لابسات نعال نجوم من نفس المحل: غادة ورهف وشوق." },
+      { ic:"🎂", t:"ليان قالت رقم القفل (تاريخ ميلادها) قدام الكل أول ليلة وهم يضحكون. يعني الكل يعرفه." }
+    ]},
+    { title:"الجولة الثالثة: الدليل الحاسم", clues:[
+      { ic:"📏", t:"آثار النعال مقاس ٣٨. رهف مقاسها ٤١، وشوق ٣٦." },
+      { ic:"🚗", t:"لقوا الكشاف الأحمر في شنطة السيارة، والمفتاح الوحيد للسيارة مع غادة." },
+      { ic:"🧥", t:"دورة المياه جنبها مظلة. بس جاكيت اللي رجعت ١١:٢٥ كان مبلول بالكامل." }
+    ]}
+  ],
+  solution: "غادة هي اللي أخذت فلوس الرحلة.\n\nطلعت ١١:١٥ بحجة دورة المياه وأخذت الكشاف الأحمر، بس راحت لخيمة ليان. فتحت القفل بتاريخ الميلاد اللي الكل يعرفه، وحطت الفلوس والكشاف في شنطة سيارتها اللي مفتاحها معها بس.\n\nآثار النعال مقاس ٣٨، مو مقاس رهف ولا شوق. ودورة المياه فيها مظلة، فليش جاكيتها مبلول؟ ورهف طلعت بعدها تربط الحبال، ودانة رجعت بالحطب قدام الكل."
+},
+{
+  id: "sukkar", pack: "pack1",
+  title: "سر الوصفة",
+  tagline: "دفتر الوصفات السري اختفى… قبل المسابقة بيوم",
+  min: 4, max: 6, minutes: "٤٠–٥٥",
+  intro: "كوفي «سُكّر» مشارك بكرة في مسابقة الحلويات بالمدينة، وكل أمله في وصفة كيكة الزعفران المكتوبة في دفتر الوصفات القديم.\n\nالعصر الكوفي كان مسكّر للتجهيز. الساعة ٤:٠٠ نزل ستوري يبين الدفتر على رف المطبخ. والساعة ٤:٣٠… الرف فاضي.\n\nكل اللي كانوا في الكوفي ذاك الوقت موجودين الحين.",
+  characters: [
+    { id:"joori", name:"جوري", role:"المؤثرة", req:true, culprit:true,
+      who:"مؤثرة معروفة، وصاحبة الكوفي جابتك تصورين إعلان المسابقة.",
+      did:"صورتِ في المطبخ من ٤:١٠ إلى ٤:٢٥. ولما طلعت الشيف ترد على مكالمة، حطيتِ الدفتر في شنطة الرينق لايت حقتك، وكملتِ التصوير عادي.",
+      secret:"أنتِ اللي أخذتِ الدفتر. الكوفي المنافس دافع لك مبلغ كبير عشان تجيبين لهم الوصفة، وسويتِ لهم إعلان الشهر الماضي.",
+      goal:"لا تنكشفين. وجّهي الشك على العنود صاحبة الكوفي المنافس، وعلى الشيف لأنها هددت تستقيل." },
+    { id:"lama", name:"لمى", role:"شيف الحلويات", req:true,
+      who:"شيف الحلويات في سُكّر، وأنتِ اللي تعرفين الوصفة أكثر من أي أحد.",
+      did:"كنتِ في المطبخ مع جوري وقت التصوير. الساعة ٤:١٥ طلعتِ ترد على مكالمة، ورجعتِ بعد ٥ دقايق.",
+      secret:"الأسبوع الماضي هددتِ إنك بتستقيلين لأن راتبك ما زاد، والكل سمعك.",
+      goal:"أنتِ أول وحدة بيشكون فيها. دافعي عن نفسك: ليش تسرقين وصفة تحفظينها؟" },
+    { id:"noura", name:"نورة", role:"الباريستا", req:true,
+      who:"باريستا سُكّر، وما تفارقين الكاشير.",
+      did:"كنتِ عند الكاشير من ٤:٠٠ إلى ٤:٣٠، وسويتِ لاتيه للعنود وجلستي تسولفين معها.",
+      secret:"شفتِ جوري طالعة من المطبخ وتشيل شنطة الرينق لايت بيدينها الثنتين كأنها ثقيلة، مع إنها دخلت فيها بيد وحدة.",
+      goal:"أنتِ الشاهدة على العنود. وانتبهي لتفاصيل الشنطة." },
+    { id:"anood", name:"العنود", role:"صاحبة كوفي منافس", req:true,
+      who:"صاحبة كوفي «زعفران» المنافس، وجيتِ تباركين لهم قبل المسابقة.",
+      did:"جلستِ عند الكاشير تشربين لاتيه مع نورة من ٤:٠٥ إلى ٤:٣٠، وما دخلتِ المطبخ.",
+      secret:"أنتِ مو صاحبة الكوفي المنافس الوحيد… الكوفي اللي نشر «مفاجأة الزعفران قريباً» مو كوفيك، كوفي ثالث. بس محد بيصدقك بسهولة.",
+      goal:"الكل بيشك فيك أول. أثبتي إنك ما دخلتِ المطبخ، وساعدي في كشف الفاعل." },
+    { id:"reema", name:"ريما", role:"مندوبة التوصيل", req:false,
+      who:"مندوبة التوصيل اللي توصل طلبات سُكّر كل يوم.",
+      did:"وصلتِ الساعة ٤:٤٠ تاخذين طلبية، بعد ما الدفتر اختفى.",
+      secret:"وأنتِ داخلة شفتِ جوري تحط شنطة الرينق لايت في سيارتها، وسمعتيها تقول بالجوال: «خلاص، معي».",
+      goal:"قولي وش سمعتِ في الوقت المناسب." },
+    { id:"salma", name:"سلمى", role:"أخت صاحبة الكوفي", req:false,
+      who:"أخت صاحبة الكوفي، وتساعدينها في حسابات المسابقة.",
+      did:"كنتِ في المكتب ورا الكاشير تراجعين الفواتير، وطلعتِ ٤:٢٠ تاخذين قهوة.",
+      secret:"تعرفين إن جوري سوت إعلان للكوفي المنافس «لافندر» الشهر الماضي، لأنك تتابعين حسابها.",
+      goal:"اربطي المعلومة بالدليل الصح." }
+  ],
+  rounds: [
+    { title:"الجولة الأولى: المطبخ", clues:[
+      { ic:"📒", t:"ستوري الكوفي الساعة ٤:٠٠: الدفتر على رف المطبخ. والساعة ٤:٣٠ الرف فاضي." },
+      { ic:"🚪", t:"باب المطبخ يطل على الكاشير، واللي دخلوا المطبخ بين ٤:٠٠ و٤:٣٠ اثنين بس: الشيف لمى وجوري المؤثرة." },
+      { ic:"⚪", t:"على الطاولة جنب الرف أثر دائري كبير في سكر البودرة، كأن شي ثقيل انحط عليه." }
+    ]},
+    { title:"الجولة الثانية: الشهود", clues:[
+      { ic:"☕", t:"نورة: «العنود ما قامت من عند الكاشير، وأنا معها طول الوقت»." },
+      { ic:"📞", t:"سجل جوال لمى: مكالمة من ٤:١٥ إلى ٤:٢٠ وهي برا المطبخ. يعني جوري كانت لحالها ٥ دقايق." },
+      { ic:"📢", t:"كوفي «لافندر» نشر أمس: «مفاجأة الزعفران قريباً»… وكوفي العنود اسمه «زعفران» بس ما نشر شي." },
+      { ic:"🛵", t:"ريما وصلت ٤:٤٠، بعد ما الدفتر اختفى بعشر دقايق." }
+    ]},
+    { title:"الجولة الثالثة: الدليل الحاسم", clues:[
+      { ic:"💡", t:"الأثر الدائري على الطاولة نفس مقاس قاعدة الرينق لايت بالضبط." },
+      { ic:"🎒", t:"على سحّاب شنطة الرينق لايت سكر بودرة، وجوري طلعت فيها شايلتها بيدينها الثنتين." },
+      { ic:"📸", t:"جوري سوت إعلان مدفوع لكوفي «لافندر» الشهر الماضي." }
+    ]}
+  ],
+  solution: "جوري المؤثرة هي اللي أخذت الدفتر.\n\nلما طلعت الشيف لمى ترد على المكالمة، بقت جوري لحالها خمس دقايق. حطت الرينق لايت على الطاولة وترك أثر دائري في السكر، ودخلت الدفتر في شنطته وطلعت شايلتها بيدينها الثنتين.\n\nكوفي «لافندر» اللي نشر عن الزعفران هو اللي دفع لها، مو كوفي العنود. والعنود ما قامت من عند الكاشير، ولمى تحفظ الوصفة أصلاً، وريما وصلت بعد ما اختفى الدفتر."
+}
+];
+
+/* ============================================================
+   أدوات
+   ============================================================ */
+const $app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl = s => esc(s).replace(/\n/g, "<br>");
+const uid = () => Math.random().toString(36).slice(2, 10);
+const roomCode = () => Array.from({length:4}, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const storyById = id => STORIES.find(s => s.id === id);
+const toast = m => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+const ls = { get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const arNum = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const ICONS = { haifa:"ه", reem:"ر", jood:"ج", umfahad:"أ", nouf:"ن", sultan:"س", saad:"س", muneera:"م", nasser:"ن", abeer:"ع", fahad:"ف", mishari:"م", ghada:"غ", layan:"ل", rahaf:"ر", dana:"د", shog:"ش", maha:"م", joori:"ج", lama:"ل", noura:"ن", anood:"ع", reema:"ر", salma:"س" };
+
+/* ============================================================
+   الحالة
+   ============================================================ */
+let ui = { screen: "home", mode: null, story: null, names: ["", "", "", ""], pass: 0, peek: false, vote: null, modal: null, joinCode: "" };
+let game = null;      // الحالة المشتركة
+let me = null;        // معرّف اللاعب في وضع الأونلاين
+let isHost = false;
+let roomRef = null, db = null;
+
+const unlocked = () => ls.get("qadiya_unlocked", []);
+const isUnlocked = s => s.free || unlocked().includes(s.pack) || unlocked().includes(s.id) || unlocked().includes("all");
+
+/* ---------- Firebase (اختياري) ---------- */
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function fb(){
+  if (!FIREBASE_CONFIG) return null;
+  if (db) return db;
+  await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+  await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js");
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+  return db;
+}
+
+/* تحديث الحالة: محلي أو عبر Firebase */
+function update(patch){
+  if (ui.mode === "online" && roomRef) { roomRef.update(patch); }
+  else { game = deepMerge(game, patch); render(); }
+}
+function deepMerge(obj, patch){
+  const out = JSON.parse(JSON.stringify(obj || {}));
+  for (const [k, v] of Object.entries(patch)) {
+    const path = k.split("/"); let o = out;
+    for (let i = 0; i < path.length - 1; i++) { o[path[i]] = o[path[i]] || {}; o = o[path[i]]; }
+    if (v === null) delete o[path.at(-1)]; else o[path.at(-1)] = v;
+  }
+  return out;
+}
+
+/* ============================================================
+   منطق اللعبة
+   ============================================================ */
+function playersList(){ return Object.entries(game?.players || {}).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.order - b.order); }
+function charOf(p){ return storyById(game.story).characters.find(c => c.id === p.charId); }
+function assignCharacters(){
+  const st = storyById(game.story);
+  const ps = shuffle(playersList());
+  const chars = [...shuffle(st.characters.filter(c => c.req)), ...shuffle(st.characters.filter(c => !c.req))];
+  const patch = {};
+  ps.forEach((p, i) => { patch[`players/${p.id}/charId`] = chars[i].id; patch[`players/${p.id}/ready`] = false; });
+  patch.phase = "intro"; patch.votes = null; patch.round = 0;
+  return patch;
+}
+function startRound(n){ update({ phase: "round", round: n, roundStart: Date.now() }); }
+function tally(){
+  const t = {}; Object.values(game.votes || {}).forEach(c => t[c] = (t[c] || 0) + 1); return t;
+}
+
+/* ============================================================
+   الشاشات
+   ============================================================ */
+function render(){
+  clearInterval(window._tick);
+  let h = "";
+  if (game && game.phase && ui.screen === "game") h = renderGame();
+  else if (ui.screen.startsWith("c_") && window.COOP) h = COOP.render();
+  else h = (SCREENS[ui.screen] || SCREENS.home)();
+  $app.innerHTML = `<div class="fade">${h}</div>` + (ui.modal ? renderModal() : "");
+  afterRender();
+  if (window.COOP) COOP.after();
+}
+
+const logoSVG = `<svg viewBox="0 0 48 48" fill="none"><circle cx="20" cy="20" r="11" stroke="#fff" stroke-width="4"/><path d="M28.5 28.5L40 40" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+const SCREENS = {
+  home: () => `
+    <div class="logo">
+      <div class="mark">${logoSVG}</div>
+      <h1>قضية</h1>
+      <p>ألغاز وتحقيقات للجمعات</p>
+      <div class="tape">أول قضية مجانية في كل قسم</div>
+    </div>
+    <div class="stack mt2">
+      <button class="story" data-act="go" data-v="stories"><h3>🩸 مين الفاعل؟</h3><p class="sub" style="margin-top:6px">واحد منكم يكذب… والباقين يكشفونه. كل واحد بشخصية سرية.</p><div class="meta"><span class="chip">👥 ٤–٦</span><span class="chip">اتهامات وضحك</span></div></button>
+      <button class="story coopcard" data-act="go" data-v="c_list"><h3>🤝 حلّوها سوا</h3><p class="sub" style="margin-top:6px">كلكم فريق تحقيق واحد. أدلة ومراحل وألغاز… وما فيه كذّاب بينكم.</p><div class="meta"><span class="chip">👥 ٢–٦</span><span class="chip">مراحل</span><span class="chip">للعوايل</span></div></button>
+      ${FIREBASE_CONFIG ? `<button class="btn ghost" data-act="go" data-v="join">انضم لقضية صديقك</button>` : ""}
+      <button class="btn ghost" data-act="go" data-v="how">كيف نلعب؟</button>
+    </div>
+    <div class="foot">عندك كود؟ <a href="#" data-act="code">فعّله هنا</a> · <a href="#" data-act="go" data-v="c_wallet">محفظتي</a></div>`,
+
+  how: () => `
+    <button class="back" data-act="go" data-v="home">→ رجوع</button>
+    <h2 class="title">كيف نلعب؟</h2>
+    <div class="steps mt">
+      <div class="step"><b>١</b><p><strong>اختاروا قضية</strong> وافتحوا غرفة. أصحابكم يدخلون بمسح الـ QR، أو تلعبون بجوال واحد يتنقل بينكم.</p></div>
+      <div class="step"><b>٢</b><p><strong>كل واحد يستلم شخصية سرية</strong>: مين هو، وش سوّى، ووش يخبي. واحد منكم هو الفاعل… وهو بس اللي يدري.</p></div>
+      <div class="step"><b>٣</b><p><strong>ثلاث جولات أدلة</strong>. كل جولة تنكشف أدلة جديدة، وتتناقشون وتتهمون وتدافعون عن أنفسكم.</p></div>
+      <div class="step"><b>٤</b><p><strong>التصويت</strong>: كل واحد يختار مين الفاعل بسرية.</p></div>
+      <div class="step"><b>٥</b><p><strong>الكشف</strong>: تنكشف الحقيقة كاملة، ونعرف مين طلع محقق… ومين انخدع.</p></div>
+    </div>
+    <p class="note mt">نصيحة: الفاعل لازم يكذب بثقة. وباقي اللاعبين عندهم أسرار تخليهم يبانون مشبوهين هم بعد 😏</p>
+    <button class="btn mt2" data-act="go" data-v="stories">يلا نبدأ</button>`,
+
+  stories: () => `
+    <button class="back" data-act="go" data-v="home">→ رجوع</button>
+    <h2 class="title">اختاروا القضية</h2>
+    <p class="sub">«ليلة الملكة» مجانية. وكل ${arNum(PACKS.pack1.price)} ريال تفتح لكم مجموعة قضايا كاملة.</p>
+    ${packBanner("pack1")}
+    <div class="stack mt">
+      ${STORIES.map(s => `
+        <button class="story ${s.soon ? "soon" : ""}" data-act="pick" data-v="${s.id}">
+          ${s.soon ? `<div class="stamp">قريباً</div>` : ""}
+          <h3>${esc(s.title)}</h3>
+          <p class="sub" style="margin-top:6px">${esc(s.tagline)}</p>
+          <div class="meta">
+            <span class="chip">👥 ${arNum(s.min)}–${arNum(s.max)} لاعبين</span>
+            <span class="chip">⏱️ ${s.minutes} دقيقة</span>
+            ${s.free ? `<span class="chip free">مجانية</span>` : isUnlocked(s) ? `<span class="chip free">مفعّلة ✓</span>` : `<span class="chip lock">🔒 ${esc(PACKS[s.pack].title)}</span>`}
+          </div>
+        </button>`).join("")}
+    </div>`,
+
+  mode: () => {
+    const s = storyById(ui.story);
+    return `
+    <button class="back" data-act="go" data-v="stories">→ رجوع</button>
+    <h2 class="title">${esc(s.title)}</h2>
+    <p class="sub">كيف بتلعبون؟</p>
+    <div class="stack mt">
+      <button class="story" data-act="mode" data-v="online" ${FIREBASE_CONFIG ? "" : "disabled style='opacity:.45'"}>
+        <h3>📱 كل واحد بجواله</h3>
+        <p class="sub" style="margin-top:6px">تفتح غرفة، وأصحابك يمسحون الـ QR. كل واحد يشوف بطاقته بجواله ويصوّت منه.</p>
+        ${FIREBASE_CONFIG ? "" : `<div class="meta"><span class="chip lock">يحتاج تفعيل الاتصال</span></div>`}
+      </button>
+      <button class="story" data-act="mode" data-v="local">
+        <h3>🔁 جوال واحد يتنقل</h3>
+        <p class="sub" style="margin-top:6px">جوال واحد يدور بينكم: كل واحد يشوف بطاقته لحاله، والأدلة تنعرض للكل.</p>
+      </button>
+    </div>`;
+  },
+
+  local: () => {
+    const s = storyById(ui.story);
+    const filled = ui.names.filter(n => n.trim()).length;
+    return `
+    <button class="back" data-act="go" data-v="mode">→ رجوع</button>
+    <h2 class="title">مين بيلعب؟</h2>
+    <p class="sub">اكتبوا أسماءكم (${arNum(s.min)} إلى ${arNum(s.max)} لاعبين).</p>
+    <div class="names mt">
+      ${ui.names.map((n, i) => `
+        <div class="nameRow">
+          <input class="field" data-name="${i}" value="${esc(n)}" placeholder="اللاعب ${arNum(i+1)}" maxlength="16">
+          ${ui.names.length > s.min ? `<button class="x" data-act="delname" data-v="${i}">×</button>` : ""}
+        </div>`).join("")}
+    </div>
+    ${ui.names.length < s.max ? `<button class="btn ghost small mt" data-act="addname">+ لاعب</button>` : ""}
+    <button class="btn mt2" data-act="startLocal" ${filled < s.min ? "disabled" : ""}>وزّعوا الشخصيات</button>`;
+  },
+
+  hostName: () => `
+    <button class="back" data-act="go" data-v="mode">→ رجوع</button>
+    <h2 class="title">وش اسمك؟</h2>
+    <p class="sub">أنت المضيف، وبتلعب معهم بعد.</p>
+    <input class="field mt" id="hname" placeholder="اسمك" maxlength="16">
+    <button class="btn mt" data-act="createRoom">افتح الغرفة</button>`,
+
+  join: () => `
+    <button class="back" data-act="go" data-v="home">→ رجوع</button>
+    <h2 class="title">انضم لقضية</h2>
+    <input class="field mt" id="jcode" placeholder="رمز الغرفة" maxlength="4" value="${esc(ui.joinCode)}" style="text-align:center;letter-spacing:8px;font-size:24px;text-transform:uppercase">
+    <input class="field mt" id="jname" placeholder="اسمك" maxlength="16">
+    <button class="btn mt" data-act="joinRoom">ادخل</button>`
+};
+
+function packBanner(pk){
+  const P = PACKS[pk], list = STORIES.filter(s => s.pack === pk);
+  if (list.every(isUnlocked)) return `<div class="pack own"><b>✓ ${esc(P.title)} مفعّلة عندكم</b><span>${arNum(list.length)} قضايا جاهزة للعب</span></div>`;
+  return `<div class="pack">
+    <div class="ptop"><div><b class="kufi">${esc(P.title)}</b><span>${arNum(list.length)} قضايا · كل قضية تكفي سهرة كاملة</span></div>
+      <div class="price"><b>${arNum(P.price)}</b><span>ريال</span></div></div>
+    <ul>${list.map(s => `<li>${esc(s.title)}</li>`).join("")}</ul>
+    <div class="row mt"><a class="btn gold small" style="flex:1;text-decoration:none" href="${BUY(pk)}" target="_blank">اشترِ بالواتساب</a>
+      <button class="btn ghost small" style="flex:1" data-act="code">عندي كود</button></div>
+  </div>`;
+}
+
+function renderModal(){
+  if (ui.modal.startsWith("c_") && window.COOP) return COOP.modal();
+  if (ui.modal === "code") return `
+    <div class="modal" data-act="closeModal"><div class="panel" data-stop>
+      <h3 class="kufi" style="font-size:22px">فعّل القضية</h3>
+      <p class="sub" style="margin-top:6px">اكتب الكود اللي وصلك بعد الدفع. الكود يفتح ${esc(PACKS.pack1.title)} كاملة (${arNum(STORIES.filter(s => s.pack === "pack1").length)} قضايا) على هالجهاز.</p>
+      <input class="field mt" id="codeIn" placeholder="مثال: QD-7K2P" style="text-align:center;letter-spacing:3px;text-transform:uppercase">
+      <button class="btn mt" data-act="redeem">تفعيل</button>
+      <a class="btn ghost mt" href="${BUY("pack1")}" target="_blank" style="text-decoration:none">اشترِ الكود بالواتساب · ${arNum(PACKS.pack1.price)} ريال</a>
+    </div></div>`;
+  if (ui.modal === "myCard") { const p = game.players[me]; return `
+    <div class="modal" data-act="closeModal"><div style="width:100%;max-width:440px" data-stop>${dossier(charOf(p))}
+      <button class="btn ghost mt" data-act="closeModal">إخفاء البطاقة</button></div></div>`; }
+  return "";
+}
+
+function dossier(c){
+  return `<div class="dossier ${c.culprit ? "culprit" : ""}">
+    <div class="clip"></div>
+    <h2 class="kufi">${esc(c.name)}</h2>
+    <div class="role">${esc(c.role)}</div>
+    ${c.culprit ? `<p style="font-weight:800;font-size:18px;color:#ff8a8e">🩸 أنت الفاعل. محد يدري غيرك.</p>` : ""}
+    <h4>مين أنت</h4><p>${esc(c.who)}</p>
+    <h4>وش سوّيت الليلة</h4><p>${esc(c.did)}</p>
+    <h4>سرّك</h4><p>${esc(c.secret)}</p>
+    <h4>هدفك</h4><p>${esc(c.goal)}</p>
+  </div>`;
+}
+
+/* ---------- شاشات اللعب ---------- */
+function renderGame(){
+  const st = storyById(game.story);
+  const ps = playersList();
+  const local = ui.mode === "local";
+  const host = local || isHost;
+
+  if (game.phase === "lobby") {
+    const url = location.origin + location.pathname + "?room=" + game.code;
+    return `
+      <h2 class="title" style="text-align:center">${esc(st.title)}</h2>
+      <p class="sub" style="text-align:center">خلّ أصحابك يمسحون الكود</p>
+      <div class="qr" id="qr"></div>
+      <div class="code">${esc(game.code)}</div>
+      <p class="note">أو يدخلون الرمز من «انضم لقضية»</p>
+      <div class="players mt">${ps.map(p => `<span class="pl">${esc(p.name)}</span>`).join("")}</div>
+      <p class="note mt">${arNum(ps.length)} من ${arNum(st.max)} · الحد الأدنى ${arNum(st.min)}</p>
+      ${isHost ? `<button class="btn mt" data-act="beginOnline" ${ps.length < st.min ? "disabled" : ""}>ابدأ القضية</button>` : `<p class="drum mt" style="text-align:center">بانتظار المضيف…</p>`}
+      <span data-url="${esc(url)}" id="qrurl"></span>`;
+  }
+
+  if (game.phase === "intro") return `
+    <div class="tape" style="display:block;width:max-content;margin:6px auto 16px">ملف القضية</div>
+    <h2 class="title" style="text-align:center;font-size:34px">${esc(st.title)}</h2>
+    <div class="panel mt"><p style="line-height:2;font-size:17.5px">${nl(st.intro)}</p></div>
+    <p class="note mt">${host ? "اقرأ القصة بصوت عالي للكل 🎙️" : "المضيف يقرأ القصة…"}</p>
+    ${host ? `<button class="btn mt" data-act="toCards">وزّع البطاقات السرية</button>` : ""}`;
+
+  if (game.phase === "cards") {
+    if (local) {
+      if (ui.pass >= ps.length) return `
+        <div class="pass"><div style="font-size:54px">🕵️</div><div class="big">الكل استلم بطاقته</div>
+        <p class="sub">رجّعوا الجوال للنص. الأدلة بتنكشف الحين.</p></div>
+        <button class="btn" data-act="round1">اكشف أدلة الجولة الأولى</button>`;
+      const p = ps[ui.pass];
+      if (!ui.peek) return `
+        <div class="pass"><p class="sub">أعطوا الجوال لـ</p><div class="big">${esc(p.name)}</div>
+        <p class="note">لا أحد يطالع غيره 👀</p></div>
+        <button class="btn gold" data-act="peek">أنا ${esc(p.name)}، افتح بطاقتي</button>`;
+      return `${dossier(charOf(p))}<button class="btn mt2" data-act="hideCard">حفظت بطاقتي، أخفِها</button>`;
+    }
+    const mine = game.players[me];
+    const ready = ps.filter(p => p.ready).length;
+    return `${dossier(charOf(mine))}
+      ${mine.ready ? `<p class="note mt">✓ جاهز · ${arNum(ready)}/${arNum(ps.length)}</p>` : `<button class="btn mt2" data-act="ready">قرأت بطاقتي</button>`}
+      ${isHost ? `<button class="btn gold mt" data-act="round1" ${ready < ps.length ? "" : ""}>ابدأ الجولة الأولى (${arNum(ready)}/${arNum(ps.length)})</button>` : ""}`;
+  }
+
+  if (game.phase === "round") {
+    const r = game.round, rd = st.rounds[r - 1];
+    const prev = st.rounds.slice(0, r - 1);
+    return `
+      <div class="roundHead"><h2>الجولة ${arNum(r)}</h2><div class="timer" id="timer">--:--</div></div>
+      ${prev.length ? `<details class="prev"><summary>أدلة الجولات السابقة (${arNum(prev.reduce((a, x) => a + x.clues.length, 0))})</summary>
+        ${prev.map(x => x.clues.map(c => `<div class="clue old"><span class="ic">${c.ic}</span><p>${esc(c.t)}</p></div>`).join("")).join("")}</details>` : ""}
+      <p class="sub" style="margin-bottom:12px">${esc(rd.title.split(":")[1] || rd.title)}</p>
+      <div>${rd.clues.map(c => `<div class="clue"><span class="ic">${c.ic}</span><p>${esc(c.t)}</p></div>`).join("")}</div>
+      <p class="note">تناقشوا: مين عنده فرصة؟ مين يكذب؟</p>
+      <div class="stack mt">
+        ${!local ? `<button class="btn ghost" data-act="myCard">بطاقتي 🔒</button>` : ""}
+        ${host ? (r < st.rounds.length
+          ? `<button class="btn" data-act="nextRound">اكشف الجولة ${arNum(r + 1)}</button>`
+          : `<button class="btn" data-act="toVote">وقت التصويت 🗳️</button>`) : ""}
+      </div>`;
+  }
+
+  if (game.phase === "vote") {
+    const suspects = ps.map(p => charOf(p));
+    const grid = (sel) => `<div class="suspects">${suspects.map(c => `
+      <button class="sus ${sel === c.id ? "sel" : ""}" data-act="choose" data-v="${c.id}">
+        <div class="avatar">${ICONS[c.id] || c.name[0]}</div>${esc(c.name)}<small>${esc(c.role)}</small></button>`).join("")}</div>`;
+    const voted = Object.keys(game.votes || {}).length;
+    if (local) {
+      if (ui.pass >= ps.length) return `
+        <div class="pass"><div style="font-size:54px">🗳️</div><div class="big">الكل صوّت</div><p class="sub">جاهزين للحقيقة؟</p></div>
+        <button class="btn" data-act="reveal">اكشف الفاعل</button>`;
+      const p = ps[ui.pass];
+      if (!ui.peek) return `
+        <div class="pass"><p class="sub">تصويت سري · أعطوا الجوال لـ</p><div class="big">${esc(p.name)}</div></div>
+        <button class="btn gold" data-act="peek">أنا ${esc(p.name)}</button>`;
+      return `<h2 class="title">مين الفاعل برأيك؟</h2><div class="mt">${grid(ui.vote)}</div>
+        <button class="btn mt2" data-act="castLocal" ${ui.vote ? "" : "disabled"}>تأكيد صوتي</button>`;
+    }
+    const mv = (game.votes || {})[me];
+    return `<h2 class="title">مين الفاعل برأيك؟</h2>
+      ${mv ? `<p class="sub">✓ صوتك وصل · ${arNum(voted)}/${arNum(ps.length)}</p>` : `<div class="mt">${grid(ui.vote)}</div>
+      <button class="btn mt2" data-act="castOnline" ${ui.vote ? "" : "disabled"}>تأكيد صوتي</button>`}
+      ${isHost ? `<button class="btn gold mt" data-act="reveal">اكشف الفاعل (${arNum(voted)}/${arNum(ps.length)})</button>` : ""}`;
+  }
+
+  if (game.phase === "reveal") {
+    const t = tally(), culprit = st.characters.find(c => c.culprit);
+    const total = Math.max(1, Object.values(t).reduce((a, b) => a + b, 0));
+    const right = ps.filter(p => (game.votes || {})[p.id] === culprit.id);
+    const suspects = ps.map(p => charOf(p));
+    return `
+      <h2 class="title" style="text-align:center">نتيجة التصويت</h2>
+      <div class="panel mt">${suspects.map(c => `<div class="bar"><span>${esc(c.name)}</span>
+        <i data-w="${Math.round((t[c.id] || 0) / total * 100)}" class="${c.culprit ? "hot" : ""}" style="width:0"></i><em>${arNum(t[c.id] || 0)}</em></div>`).join("")}</div>
+      <div class="reveal">
+        <p class="drum" id="drum">والفاعل هو…</p>
+        <div id="who" style="display:none"><div class="who">${esc(culprit.name)}</div><p class="sub">${esc(culprit.role)}</p></div>
+      </div>
+      <div id="after" style="display:none">
+        <div class="panel"><h3 class="kufi" style="font-size:20px;margin-bottom:8px">وش اللي صار؟</h3><p style="line-height:2">${nl(st.solution)}</p></div>
+        <div class="panel mt" style="text-align:center"><h3 class="kufi" style="font-size:20px">🕵️ المحققين الشاطرين</h3>
+          <div class="winners">${right.length ? right.map(p => `<span class="pl ok">${esc(p.name)}</span>`).join("") : `<p class="sub">ولا أحد! ${esc(culprit.name)} خدعتكم كلكم 😈</p>`}</div></div>
+        <div class="stack mt2">
+          <button class="btn" data-act="restart">قضية جديدة</button>
+          <a class="btn ghost" style="text-decoration:none" href="${CONTACT}" target="_blank">اطلب القضية الجاية</a>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+/* بعد الرسم: QR، المؤقت، أنيميشن الكشف */
+function afterRender(){
+  const q = document.getElementById("qr"), u = document.getElementById("qrurl");
+  if (q && u) {
+    if (window.qrcode) { const qr = qrcode(0, "M"); qr.addData(u.dataset.url); qr.make(); q.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
+    else q.innerHTML = `<p style="color:#111;font-size:12px;word-break:break-all">${esc(u.dataset.url)}</p>`;
+  }
+  const tm = document.getElementById("timer");
+  if (tm && game?.roundStart) {
+    const tick = () => {
+      const left = Math.max(0, ROUND_MINUTES * 60 - Math.floor((Date.now() - game.roundStart) / 1000));
+      tm.textContent = arNum(String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0"));
+      tm.classList.toggle("low", left <= 60);
+    };
+    tick(); window._tick = setInterval(tick, 1000);
+  }
+  if (game?.phase === "reveal" && !ui.revealed) {
+    setTimeout(() => document.querySelectorAll(".bar i").forEach(i => i.style.width = (8 + i.dataset.w * .9) + "%"), 150);
+    setTimeout(() => { const d = document.getElementById("drum"); if (d) d.style.display = "none"; const w = document.getElementById("who"); if (w) w.style.display = "block"; }, 2400);
+    setTimeout(() => { const a = document.getElementById("after"); if (a) { a.style.display = "block"; a.classList.add("fade"); } ui.revealed = true; }, 3600);
+  } else if (game?.phase === "reveal") {
+    document.querySelectorAll(".bar i").forEach(i => i.style.width = (8 + i.dataset.w * .9) + "%");
+    ["drum"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    ["who", "after"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "block"; });
+  }
+}
+
+/* ============================================================
+   الأحداث
+   ============================================================ */
+document.addEventListener("input", e => {
+  if (e.target.dataset.name !== undefined) ui.names[+e.target.dataset.name] = e.target.value;
+  const b = document.querySelector('[data-act="startLocal"]');
+  if (b && ui.story) b.disabled = ui.names.filter(n => n.trim()).length < storyById(ui.story).min;
+});
+
+document.addEventListener("click", async e => {
+  if (e.target.closest("[data-stop]") && !e.target.closest("[data-act]")) return;
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  if (el.tagName === "A" && el.getAttribute("href") === "#") e.preventDefault();
+
+  switch (act) {
+    case "go": ui.screen = v; render(); break;
+    case "code": ui.modal = "code"; render(); break;
+    case "closeModal": if (e.target === el || el.tagName === "BUTTON") { ui.modal = null; render(); } break;
+    case "pick": {
+      const s = storyById(v); if (s.soon) { toast("هالقضية نازلة قريب 👀"); return; }
+      ui.story = v;
+      if (!isUnlocked(s)) { ui.modal = "code"; render(); return; }
+      ui.screen = "mode"; render(); break;
+    }
+    case "mode":
+      ui.mode = v;
+      if (v === "local") { ui.names = Array(storyById(ui.story).min).fill(""); ui.screen = "local"; }
+      else ui.screen = "hostName";
+      render(); break;
+    case "addname": ui.names.push(""); render(); break;
+    case "delname": ui.names.splice(+v, 1); render(); break;
+    case "startLocal": {
+      const names = ui.names.map(n => n.trim()).filter(Boolean);
+      const players = {}; names.forEach((n, i) => players[uid()] = { name: n, order: i });
+      game = { story: ui.story, players, phase: "lobby" };
+      game = deepMerge(game, assignCharacters());
+      ui.screen = "game"; ui.pass = 0; ui.peek = false; render(); break;
+    }
+    case "toCards": ui.pass = 0; ui.peek = false; update({ phase: "cards" }); break;
+    case "peek": ui.peek = true; render(); break;
+    case "hideCard": ui.peek = false; ui.pass++; render(); break;
+    case "ready": update({ [`players/${me}/ready`]: true }); break;
+    case "round1": startRound(1); break;
+    case "nextRound": startRound(game.round + 1); break;
+    case "myCard": ui.modal = "myCard"; render(); break;
+    case "toVote": ui.pass = 0; ui.peek = false; ui.vote = null; update({ phase: "vote", votes: null }); break;
+    case "choose": ui.vote = v; render(); break;
+    case "castLocal": {
+      const p = playersList()[ui.pass];
+      game = deepMerge(game, { [`votes/${p.id}`]: ui.vote });
+      ui.vote = null; ui.peek = false; ui.pass++; render(); break;
+    }
+    case "castOnline": update({ [`votes/${me}`]: ui.vote }); ui.vote = null; break;
+    case "reveal": ui.revealed = false; update({ phase: "reveal" }); break;
+    case "restart":
+      if (roomRef) roomRef.off();
+      game = null; roomRef = null; isHost = false; me = null; ui = { ...ui, screen: "stories", modal: null, pass: 0, peek: false, vote: null, revealed: false };
+      history.replaceState(null, "", location.pathname); render(); break;
+
+    case "redeem": await redeem(document.getElementById("codeIn").value); break;
+    case "createRoom": await createRoom(document.getElementById("hname").value.trim()); break;
+    case "joinRoom": await joinRoom(document.getElementById("jcode").value.trim().toUpperCase(), document.getElementById("jname").value.trim()); break;
+    case "beginOnline": update(assignCharacters()); break;
+  }
+});
+
+/* ---------- الأكواد ---------- */
+async function redeem(raw){
+  const code = (raw || "").trim().toUpperCase(); if (!code) return;
+  let story = null;
+  const d = await fb().catch(() => null);
+  if (d) {
+    const res = await d.ref("codes/" + code).transaction(c => { if (!c || c.uses < 1) return; c.uses -= 1; return c; });
+    if (res.committed && res.snapshot.val()) { const v = res.snapshot.val(); story = v.hints ? { hints: v.hints } : v.story; }
+  } else if (DEMO_CODES[code]) story = DEMO_CODES[code];
+  if (story && story.hints) { COOP.addHints(story.hints); ui.modal = null; toast(`تمت إضافة ${arNum(story.hints)} تلميحات ✓`); render(); return; }
+  if (!story) { toast("الكود غير صحيح أو مستخدم"); return; }
+  ls.set("qadiya_unlocked", [...new Set([...unlocked(), story])]);
+  ui.modal = null; toast("تم التفعيل ✓");
+  if (String(story).startsWith("coop")) ui.screen = "c_list";
+  else if (ui.story && isUnlocked(storyById(ui.story))) ui.screen = "mode"; else ui.screen = "stories";
+  render();
+}
+
+/* ---------- الغرف (أونلاين) ---------- */
+function listen(code){
+  roomRef = db.ref("rooms/" + code);
+  roomRef.on("value", snap => {
+    const val = snap.val();
+    if (!val) { toast("الغرفة انتهت"); return; }
+    if (game && game.phase !== val.phase) { ui.vote = null; ui.revealed = false; ui.modal = null; }
+    game = val; ui.screen = "game"; render();
+  });
+}
+async function createRoom(name){
+  if (!name) { toast("اكتب اسمك"); return; }
+  const d = await fb(); if (!d) return;
+  const code = roomCode(); me = uid(); isHost = true; ui.mode = "online";
+  await d.ref("rooms/" + code).set({ code, story: ui.story, phase: "lobby", host: me, created: Date.now(), players: { [me]: { name, order: 0 } } });
+  ls.set("qadiya_me", { code, me, host: true });
+  listen(code);
+}
+async function joinRoom(code, name){
+  if (!code || !name) { toast("اكتب الرمز واسمك"); return; }
+  const d = await fb(); if (!d) return;
+  const snap = await d.ref("rooms/" + code).get();
+  if (!snap.exists()) { toast("ما لقينا الغرفة"); return; }
+  const room = snap.val();
+  if (room.phase !== "lobby") { toast("اللعبة بدأت"); return; }
+  const n = Object.keys(room.players || {}).length;
+  if (n >= storyById(room.story).max) { toast("الغرفة مكتملة"); return; }
+  me = uid(); isHost = false; ui.mode = "online";
+  await d.ref(`rooms/${code}/players/${me}`).set({ name, order: Date.now() });
+  ls.set("qadiya_me", { code, me, host: false });
+  listen(code);
+}
+
+/* رابط دعوة ?room=XXXX + الرجوع لنفس الغرفة بعد تحديث الصفحة */
+(async function init(){
+  const room = new URLSearchParams(location.search).get("room");
+  const saved = ls.get("qadiya_me", null);
+  if (room && FIREBASE_CONFIG) {
+    if (saved && saved.code === room) {
+      const d = await fb(); const snap = await d.ref("rooms/" + room).get();
+      if (snap.exists() && snap.val().players?.[saved.me]) { me = saved.me; isHost = saved.host; ui.mode = "online"; listen(room); return; }
+    }
+    ui.joinCode = room; ui.screen = "join";
+  }
+  render();
+})();
+</script>
+<script>
+/* ============================================================
+   قسم «حلّوها سوا» (القضايا التعاونية)
+   ------------------------------------------------------------
+   - كل قضية مراحل، وكل مرحلة أدلة + سؤال يفتح اللي بعدها.
+   - أول تلميح في كل مرحلة مجاني، والباقي من رصيد التلميحات.
+   - الفوز يعطي المضيف قسيمة رصيد يستخدمها في شراء قضية ثانية.
+   ============================================================ */
+const COOP_CFG = {
+  hintPack: { n: 5, price: 9 },
+  credit: { 3: 15, 2: 10, 1: 5 },   // ريال حسب النجوم
+  creditDays: 60,                    // صلاحية القسيمة
+  creditMaxShare: 0.5                // القسيمة تغطي لين نص سعر القضية
+};
+const COOP_CASES = [
+{
+  id: "jadd", free: true, title: "صندوق الجد", emoji: "🧳", players: "٢–٦", minutes: "٣٠–٤٥",
+  tagline: "صندوق الجد الخشبي اختفى من المجلس… يوم العيد",
+  intro: "ثاني يوم العيد، والعائلة كلها مجتمعة على الغدا في بيت الجد بالمدينة.\n\nفي زاوية المجلس صندوق الجد الخشبي القديم، اللي ما يفارق مكانه من أربعين سنة.\n\nالعصر انتبهت منيرة إن الزاوية فاضية… والصندوق اختفى.\n\nأنتم فريق التحقيق. كل مرحلة فيها أدلة، وسؤال لازم تجاوبونه عشان تكملون.",
+  stages: [
+    { title: "اللحظة", q: "متى اختفى الصندوق؟", type: "choice",
+      options: ["قبل الغدا (قبل ١:٠٠)", "بين ١:١٥ و ٢:٠٠", "بعد ٢:٠٠", "ما نقدر نعرف"], answer: 1,
+      hints: ["دوّروا على الأدلة اللي فيها وقت محدد.", "متى آخر مرة شفنا الصندوق؟ ومتى أول مرة كانت الزاوية فاضية؟", "الصورة الساعة ١:١٥ فيها الصندوق، والعاملة الساعة ٢:٠٠ لقت الزاوية فاضية."],
+      ev: [
+        { t: "photo", title: "صورة العيد", time: "١:١٥ م", emoji: "📸", desc: "صورة جماعية في المجلس: الجد في النص، والعيال حوله. وورا الكنب في الزاوية يبان الصندوق الخشبي بوضوح." },
+        { t: "chat", title: "قروب العائلة", msgs: [["أم خالد", "١٢:٤٠ م", "الغدا الساعة ١ لا أحد يتأخر 🍚"], ["سارة", "١:١٦ م", "📷 صورة · أحلى عيد 😍"], ["منيرة", "٢:٠٥ م", "أحد شال الصندوق اللي بزاوية المجلس؟ 🤔"]] },
+        { t: "say", title: "شهادة العاملة", who: "العاملة", text: "الساعة ٢ بالضبط شغّلت المكنسة في المجلس، والزاوية كانت فاضية. أتذكر الوقت لأني طالعت الساعة اللي على الجدار." },
+        { t: "doc", title: "مخطط البيت", lines: ["المجلس: أول البيت، جنب المدخل.", "المطبخ: آخر البيت.", "الباب الجانبي في المجلس يطلع على الموقف مباشرة.", "الملحق: ورا البيت."] }
+      ] },
+    { title: "مين طلع؟", q: "مين طلع من البيت بسيارته بين ١:١٥ و ٢:٠٠؟ (اختاروا اثنين)", type: "multi",
+      options: ["خالد", "ريم", "فهد", "منيرة"], answer: [0, 1],
+      hints: ["قارنوا سجل الكاميرا مع دفتر الضيافة.", "ركّزوا بس على اللي طلع بين ١:١٥ و ٢:٠٠.", "اللوحة ٤٢٧ طلعت ١:٣٨، واللوحة ٩١٣ طلعت ١:٥٢."],
+      ev: [
+        { t: "table", title: "سجل كاميرا الموقف", head: ["الوقت", "اللوحة", "الحركة"], rows: [["١٢:٥٠", "أ ب د ٤٢٧", "دخول"], ["١٢:٥٥", "ن ر س ٩١٣", "دخول"], ["١:٠٥", "ط ك م ٢٥٨", "دخول"], ["١:٣٨", "أ ب د ٤٢٧", "خروج"], ["١:٥٢", "ن ر س ٩١٣", "خروج"], ["٤:٣٠", "ط ك م ٢٥٨", "خروج"]] },
+        { t: "table", title: "دفتر الضيافة", head: ["الاسم", "السيارة", "اللوحة"], rows: [["خالد", "جيب أبيض", "أ ب د ٤٢٧"], ["ريم", "سيدان أحمر", "ن ر س ٩١٣"], ["فهد", "ونيت رمادي", "ط ك م ٢٥٨"], ["منيرة", "جت مع فهد", "—"]] },
+        { t: "say", title: "شهادة فهد", who: "فهد", text: "بعد الغدا رحت الملحق ونمت، وما طلعت إلا العصر بعد ما صحيت." },
+        { t: "chat", title: "رسالة ريم لسارة", msgs: [["ريم", "١:٥٠ م", "خلاص أخذته، أمي بتفرح 😂"]] }
+      ] },
+    { title: "وين راح الصندوق؟", q: "في سيارة مين طلع الصندوق؟", type: "choice",
+      options: ["سيارة خالد", "سيارة ريم", "ما طلع من البيت"], answer: 0,
+      hints: ["الصندوق كبير وثقيل. مين شالوه يشيل شي بهالحجم؟", "شوفوا آخر رقمين في كاميرا الجيران.", "كاميرا الجيران: سيارة بيضاء لوحتها تنتهي بـ٢٧… وسيارة خالد بيضاء ولوحتها ٤٢٧."],
+      ev: [
+        { t: "photo", title: "كاميرا جرس الجيران", time: "١:٣٦ م", emoji: "🎥", desc: "رجل يشيل صندوق خشبي كبير من الباب الجانبي، ويحطه في شنطة سيارة بيضاء. اللوحة ما تبان كاملة، بس آخر رقمين واضحين: ٢٧." },
+        { t: "chat", title: "ريم وأمها", msgs: [["أم ريم", "١:٤٥ م", "أخذتي قدر المرقوق اللي سوته جدتك؟"], ["ريم", "١:٥٠ م", "إيه خلاص أخذته 😂 لا تخافين"]] },
+        { t: "say", title: "شهادة منيرة", who: "منيرة", text: "ريم طلعت وبيدها قدر كبير ملفوف بقماش. ما شفت معها أي صندوق." },
+        { t: "receipt", title: "فاتورة محطة وقود", lines: [["الوقت", "١:٥٨ م"], ["المكان", "طريق الهجرة، ٢٠ كم من البيت"], ["الدفع", "بطاقة خالد"], ["المبلغ", "١٢٠ ريال"]] }
+      ] },
+    { title: "ليش؟", q: "ليش خالد أخذ الصندوق؟", type: "choice", final: true,
+      options: ["عشان يبيعه", "بطلب من الجدة… عشان يرممه مفاجأة لعيد ميلاد الجد", "عشان فيه أوراق الورث", "أخذه بالغلط، حسبه صندوق الهدايا"], answer: 1,
+      hints: ["الجواب في الرسائل والفواتير، مو في الكاميرات.", "اسمعوا رسالة الجدة الصوتية مرة ثانية.", "الصندوق رايح ورشة ترميم… وعيد ميلاد الجد الخميس الجاي."],
+      ev: [
+        { t: "voice", title: "رسالة صوتية", from: "الجدة ← خالد", time: "١٢:٣٠ م", text: "يا ولدي لا تنسى الصندوق، وخذه بدون ما يحس جدك… عيد ميلاده الثمانين قرّب، وأبيه يرجع له كأنه جديد ❤️" },
+        { t: "receipt", title: "إيصال ورشة ترميم الأنتيكات", lines: [["الصنف", "صندوق خشبي قديم"], ["الشغل", "ترميم كامل + تلميع النحاس"], ["التسليم", "الأربعاء الجاي"], ["باسم", "خالد"]] },
+        { t: "doc", title: "تقويم جوال الجدة", lines: ["🎂 الخميس الجاي: عيد ميلاد أبو خالد الـ٨٠", "📝 ملاحظة: الصندوق يوصل قبلها بيوم"] },
+        { t: "chat", title: "خالد وجدته", msgs: [["خالد", "١:٤٠ م", "خلاص يمه، الصندوق معي 🤫"], ["الجدة", "١:٤١ م", "الله يحفظك، لا تقول لأحد"]] }
+      ] }
+  ],
+  ending: "ما كانت سرقة أبداً!\n\nالجدة طلبت من خالد ياخذ الصندوق بالسر، ويوديه ورشة ترميم، عشان يرجع كأنه جديد في عيد ميلاد الجد الثمانين.\n\nأما ريم فكانت شايلة قدر المرقوق لأمها، والرسالة اللي حيّرتكم كانت عن القدر مو عن الصندوق.\n\nالخميس الجاي يرجع الصندوق لمكانه… والجد بيبكي من الفرحة 🎂"
+},
+{ id: "souq", soon: true, title: "لغز سوق الذهب", emoji: "💍", players: "٢–٦", minutes: "٤٠–٥٠", tagline: "خاتم تاريخي اختفى من محل في سوق الذهب… والكاميرات طافية" }
+];
+
+const COOP = (() => {
+  const K = id => "qadiya_coop_" + id;
+  const W = () => ls.get("qadiya_wallet", { hints: 0, vouchers: [] });
+  const saveW = w => ls.set("qadiya_wallet", w);
+  const now = () => Date.now();
+  let C = null;       // حالة اللعبة الحالية
+  let picked = [];    // اختيارات السؤال الحالي
+  let openEv = null;  // الدليل المفتوح
+  let lastWrong = 0;
+
+  const caseById = id => COOP_CASES.find(c => c.id === id);
+  const activeVouchers = () => W().vouchers.filter(v => !v.used && v.exp > now());
+  const credit = () => activeVouchers().reduce((a, v) => a + v.amount, 0);
+  const mmss = ms => { const s = Math.floor(ms / 1000); return arNum(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
+  const vid = () => "QW-" + Array.from({length: 5}, () => "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
+  const stars = c => c.paid === 0 && c.wrong <= 1 ? 3 : (c.paid <= 1 && c.wrong <= 3 ? 2 : 1);
+  const save = () => { if (C) ls.set(K(C.id), C); };
+
+  function start(id, names){
+    C = { id, stage: 0, wrong: 0, paid: 0, shown: {}, start: now(), names, done: false };
+    picked = []; save();
+  }
+  function resume(id){ C = ls.get(K(id), null); picked = []; return !!C; }
+
+  /* ---------- رسم الأدلة ---------- */
+  function evCard(e, i){
+    const owner = C.names.length ? C.names[i % C.names.length] : null;
+    const ic = { photo: "📸", chat: "💬", table: "📋", doc: "📄", voice: "🎙️", receipt: "🧾", say: "🗣️" }[e.t];
+    return `<button class="ev" data-act="c_ev" data-v="${i}"><span class="evi">${ic}</span><b>${esc(e.title)}</b>${owner ? `<small>تقرأه: ${esc(owner)}</small>` : ""}</button>`;
+  }
+  function evBody(e){
+    if (e.t === "photo") return `<div class="ph"><div class="phimg">${e.emoji}</div><div class="phts">${esc(e.time)}</div></div><p class="evp">${esc(e.desc)}</p>`;
+    if (e.t === "chat") return `<div class="wa">${e.msgs.map(([w, tm, x]) => `<div class="msg"><b>${esc(w)}</b><span>${esc(x)}</span><i>${esc(tm)}</i></div>`).join("")}</div>`;
+    if (e.t === "table") return `<table class="evt"><tr>${e.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+    if (e.t === "doc") return `<div class="paperdoc">${e.lines.map(l => `<p>${esc(l)}</p>`).join("")}</div>`;
+    if (e.t === "voice") return `<div class="voice"><div class="vrow"><span class="play">▶</span><span class="wave">${Array.from({length: 26}, (_, k) => `<i style="height:${8 + Math.abs(Math.sin(k * 1.7)) * 22}px"></i>`).join("")}</span></div><small>${esc(e.from)} · ${esc(e.time)}</small><p class="evp">«${esc(e.text)}»</p></div>`;
+    if (e.t === "receipt") return `<div class="rcpt">${e.lines.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>`;
+    if (e.t === "say") return `<div class="say"><b>${esc(e.who)}:</b><p class="evp">«${esc(e.text)}»</p></div>`;
+    return "";
+  }
+
+  /* ---------- الشاشات ---------- */
+  const screens = {
+    c_list: () => `
+      <button class="back" data-act="go" data-v="home">→ رجوع</button>
+      <h2 class="title">🤝 حلّوها سوا</h2>
+      <p class="sub">كلكم فريق واحد. كل مرحلة فيها أدلة وسؤال، وما تنتقلون للي بعدها إلا إذا جاوبتوا صح.</p>
+      <div class="walletbar mt" data-act="go" data-v="c_wallet"><span>💡 ${arNum(W().hints)} تلميح</span><span>🎟️ رصيد ${arNum(credit())} ريال</span><span>محفظتي ←</span></div>
+      <div class="stack mt">${COOP_CASES.map(c => { const sv = ls.get(K(c.id), null);
+        return `<button class="story coopcard ${c.soon ? "soon" : ""}" data-act="c_pick" data-v="${c.id}">${c.soon ? `<div class="stamp">قريباً</div>` : ""}
+          <h3>${c.emoji} ${esc(c.title)}</h3><p class="sub" style="margin-top:6px">${esc(c.tagline)}</p>
+          <div class="meta"><span class="chip">👥 ${c.players}</span><span class="chip">⏱️ ${c.minutes} دقيقة</span>${c.free ? `<span class="chip free">مجانية</span>` : ""}
+          ${sv && !sv.done ? `<span class="chip lock">▶ كمّلوا من المرحلة ${arNum(sv.stage + 1)}</span>` : ""}${sv && sv.done ? `<span class="chip free">✓ حلّيتوها</span>` : ""}</div></button>`; }).join("")}</div>`,
+
+    c_intro: () => { const c = caseById(ui.cid); return `
+      <button class="back" data-act="go" data-v="c_list">→ رجوع</button>
+      <div class="tape" style="display:block;width:max-content;margin:6px auto 16px">ملف القضية</div>
+      <h2 class="title" style="text-align:center;font-size:34px">${c.emoji} ${esc(c.title)}</h2>
+      <div class="panel mt"><p style="line-height:2;font-size:17px">${nl(c.intro)}</p></div>
+      <h3 class="kufi mt" style="font-size:20px">مين في الفريق؟ <small class="sub">(اختياري)</small></h3>
+      <p class="note" style="text-align:right">نوزّع الأدلة عليكم، وكل واحد يقرأ دليله بصوت للفريق.</p>
+      <div class="names mt">${(ui.cnames || ["", ""]).map((n, i) => `<input class="field" data-cname="${i}" value="${esc(n)}" placeholder="المحقق ${arNum(i + 1)}" maxlength="14">`).join("")}</div>
+      ${(ui.cnames || ["", ""]).length < 6 ? `<button class="btn ghost small mt" data-act="c_addname">+ محقق</button>` : ""}
+      <button class="btn mt2" data-act="c_start">ابدأ التحقيق 🔍</button>`; },
+
+    c_play: () => { const c = caseById(C.id), st = c.stages[C.stage], shown = C.shown[C.stage] || 0;
+      return `
+      <div class="cphead"><button class="back" data-act="go" data-v="c_list" style="margin:0">→ خروج</button><span class="timer" id="ctimer">--:--</span></div>
+      <div class="stages">${c.stages.map((s, i) => `<span class="${i < C.stage ? "ok" : i === C.stage ? "cur" : ""}">${i < C.stage ? "✓" : arNum(i + 1)}</span>`).join("<i></i>")}</div>
+      <p class="sub" style="text-align:center;margin-top:8px">المرحلة ${arNum(C.stage + 1)} من ${arNum(c.stages.length)}</p>
+      <h2 class="title" style="text-align:center">${esc(st.title)}</h2>
+      <h3 class="kufi" style="font-size:18px;margin-top:14px">🗂️ الأدلة</h3>
+      <div class="evgrid">${st.ev.map(evCard).join("")}</div>
+      <div class="qbox mt ${lastWrong && now() - lastWrong < 700 ? "shake" : ""}">
+        <h3 class="kufi">❓ ${esc(st.q)}</h3>
+        <div class="opts">${st.options.map((o, i) => `<button class="opt ${picked.includes(i) ? "sel" : ""}" data-act="c_opt" data-v="${i}">${esc(o)}</button>`).join("")}</div>
+        <button class="btn mt" data-act="c_submit" ${picked.length === (st.type === "multi" ? st.answer.length : 1) ? "" : "disabled"}>${st.final ? "اعرضوا جوابكم النهائي" : "تأكيد الجواب"}</button>
+      </div>
+      ${shown ? `<div class="hints mt">${st.hints.slice(0, shown).map((h, i) => `<div class="hint"><b>تلميح ${arNum(i + 1)}</b>${esc(h)}</div>`).join("")}</div>` : ""}
+      ${shown < st.hints.length ? `<button class="btn ghost mt" data-act="c_hint">💡 ${shown === 0 ? "تلميح مجاني" : `تلميح ${arNum(shown + 1)} · يستخدم ١ من رصيدك (${arNum(W().hints)})`}</button>` : ""}
+      <p class="note mt">أخطاء: ${arNum(C.wrong)} · تلميحات مدفوعة: ${arNum(C.paid)}</p>`; },
+
+    c_stagewin: () => { const c = caseById(C.id); return `
+      <div class="pass"><div style="font-size:64px" class="popc">🔓</div><div class="big">المرحلة ${arNum(C.stage)} انحلّت!</div>
+      <p class="sub">${esc(c.stages[C.stage - 1].options[[].concat(c.stages[C.stage - 1].answer)[0]])}${c.stages[C.stage - 1].type === "multi" ? " و" + esc(c.stages[C.stage - 1].options[c.stages[C.stage - 1].answer[1]]) : ""} ✓</p></div>
+      <button class="btn" data-act="c_next">افتحوا المرحلة ${arNum(C.stage + 1)}</button>
+      <p class="note mt">التقدم محفوظ. تقدرون توقفون هنا وتكملون بعدين.</p>`; },
+
+    c_end: () => { const c = caseById(C.id), s = C.stars, v = C.voucher; return `
+      <div class="reveal"><div style="font-size:60px">🏆</div><div class="who" style="font-size:40px">حلّيتوها!</div>
+      <div class="starsrow">${[1, 2, 3].map(i => `<span class="${i <= s ? "on" : ""}" style="animation-delay:${i * .25}s">★</span>`).join("")}</div>
+      <p class="sub">الوقت ${mmss(C.end - C.start)} · أخطاء ${arNum(C.wrong)} · تلميحات مدفوعة ${arNum(C.paid)}</p></div>
+      <div class="panel"><h3 class="kufi" style="font-size:20px;margin-bottom:8px">وش اللي صار؟</h3><p style="line-height:2">${nl(c.ending)}</p></div>
+      ${v ? `<div class="voucher mt"><small>🎟️ ربحتوا رصيد للمضيف</small><b>${arNum(v.amount)} ريال</b><span>كود القسيمة: <code>${esc(v.id)}</code></span><small>يُخصم من سعر قضيتكم الجاية · صالح ${arNum(COOP_CFG.creditDays)} يوم</small></div>` : ""}
+      <div class="stack mt2"><button class="btn" data-act="go" data-v="c_list">القضايا</button><button class="btn ghost" data-act="go" data-v="c_wallet">محفظتي</button></div>`; },
+
+    c_wallet: () => { const w = W(), act = activeVouchers();
+      const buy = CONTACT + "?text=" + encodeURIComponent(`السلام عليكم، أبي أشتري باقة ${COOP_CFG.hintPack.n} تلميحات من قضية (${COOP_CFG.hintPack.price} ريال)`);
+      return `
+      <button class="back" data-act="go" data-v="home">→ رجوع</button>
+      <h2 class="title">محفظتي</h2>
+      <div class="wgrid mt"><div class="wbox"><small>رصيد التلميحات</small><b>💡 ${arNum(w.hints)}</b></div><div class="wbox"><small>رصيد القضايا</small><b>🎟️ ${arNum(credit())} ريال</b></div></div>
+      <div class="panel mt"><h3 class="kufi" style="font-size:19px">💡 باقة التلميحات</h3><p class="sub" style="margin-top:6px">${arNum(COOP_CFG.hintPack.n)} تلميحات بـ${arNum(COOP_CFG.hintPack.price)} ريال. أول تلميح في كل مرحلة مجاني دايماً.</p>
+        <a class="btn gold small mt" style="text-decoration:none" href="${buy}" target="_blank">اشترِ بالواتساب</a></div>
+      <div class="panel mt"><h3 class="kufi" style="font-size:19px">🎟️ قسائم الفوز</h3>
+        <p class="sub" style="margin-top:6px">كل ما حلّيتوا قضية تعاونية، المضيف ياخذ قسيمة: ٣ نجوم = ${arNum(COOP_CFG.credit[3])} ريال، نجمتين = ${arNum(COOP_CFG.credit[2])}، نجمة = ${arNum(COOP_CFG.credit[1])}. القسيمة تغطي لين نص سعر القضية الجاية.</p>
+        ${act.length ? act.map(v => `<div class="vrowx"><code>${esc(v.id)}</code><b>${arNum(v.amount)} ريال</b><small>ينتهي ${new Date(v.exp).toLocaleDateString("ar-SA-u-ca-gregory")}</small></div>`).join("") : `<p class="note mt">ما عندك قسائم للحين. حلّوا قضية واكسبوا أول قسيمة 💪</p>`}</div>
+      <button class="btn ghost mt" data-act="code">عندي كود (قضايا أو تلميحات)</button>`; }
+  };
+
+  function modal(){
+    if (ui.modal === "c_ev") { const e = caseById(C.id).stages[C.stage].ev[openEv];
+      return `<div class="modal" data-act="closeModal"><div class="panel evmodal" data-stop><h3 class="kufi" style="font-size:22px;margin-bottom:12px">${esc(e.title)}</h3>${evBody(e)}<button class="btn ghost mt" data-act="closeModal">رجوع للأدلة</button></div></div>`; }
+    if (ui.modal === "c_buyhint") { const buy = CONTACT + "?text=" + encodeURIComponent(`السلام عليكم، أبي أشتري باقة ${COOP_CFG.hintPack.n} تلميحات من قضية (${COOP_CFG.hintPack.price} ريال)`);
+      return `<div class="modal" data-act="closeModal"><div class="panel" data-stop><h3 class="kufi" style="font-size:22px">خلص رصيد التلميحات 💡</h3>
+        <p class="sub" style="margin-top:8px">باقة ${arNum(COOP_CFG.hintPack.n)} تلميحات بـ${arNum(COOP_CFG.hintPack.price)} ريال. ادفعوا بالواتساب ويوصلكم كود تفعّلونه هنا.</p>
+        <a class="btn gold mt" style="text-decoration:none" href="${buy}" target="_blank">اشترِ بالواتساب</a><button class="btn ghost mt" data-act="code">عندي كود</button>
+        <p class="note mt">أو كمّلوا بدون تلميح… أنتم قدها 😉</p></div></div>`; }
+    return "";
+  }
+
+  function finish(){
+    const c = caseById(C.id); C.done = true; C.end = now(); C.stars = stars(C);
+    const amount = COOP_CFG.credit[C.stars];
+    if (!C.voucher) { C.voucher = { id: vid(), amount, exp: now() + COOP_CFG.creditDays * 864e5, case: C.id, used: false };
+      const w = W(); w.vouchers.push(C.voucher); saveW(w);
+      fb().then(d => d && d.ref("vouchers/" + C.voucher.id).set({ ...C.voucher, ts: now() })).catch(() => {}); }
+    save();
+  }
+
+  function click(act, v){
+    if (act === "c_pick") { const c = caseById(v); if (c.soon) { toast("هالقضية نازلة قريب 👀"); return; }
+      ui.cid = v; const sv = ls.get(K(v), null);
+      if (sv && !sv.done) { resume(v); ui.screen = "c_play"; } else { ui.cnames = ["", ""]; ui.screen = "c_intro"; } render(); return; }
+    if (act === "c_addname") { ui.cnames.push(""); render(); return; }
+    if (act === "c_start") { start(ui.cid, (ui.cnames || []).map(n => n.trim()).filter(Boolean)); ui.screen = "c_play"; render(); return; }
+    if (act === "c_ev") { openEv = +v; ui.modal = "c_ev"; render(); return; }
+    if (act === "c_opt") { const st = caseById(C.id).stages[C.stage], i = +v;
+      if (st.type === "multi") picked = picked.includes(i) ? picked.filter(x => x !== i) : (picked.length < st.answer.length ? [...picked, i] : picked);
+      else picked = [i]; render(); return; }
+    if (act === "c_submit") { const st = caseById(C.id).stages[C.stage];
+      const ok = st.type === "multi" ? [...picked].sort().join() === [...st.answer].sort().join() : picked[0] === st.answer;
+      if (!ok) { C.wrong++; save(); lastWrong = now(); picked = []; toast("مو صحيح… رجعوا للأدلة 🔍"); render(); return; }
+      picked = []; C.stage++;
+      if (C.stage >= caseById(C.id).stages.length) { finish(); ui.screen = "c_end"; } else { save(); ui.screen = "c_stagewin"; }
+      render(); return; }
+    if (act === "c_next") { ui.screen = "c_play"; render(); return; }
+    if (act === "c_hint") { const shown = C.shown[C.stage] || 0;
+      if (shown > 0) { const w = W(); if (w.hints < 1) { ui.modal = "c_buyhint"; render(); return; } w.hints--; saveW(w); C.paid++; }
+      C.shown[C.stage] = shown + 1; save(); render(); return; }
+  }
+
+  function after(){
+    const t = document.getElementById("ctimer");
+    if (t && C) { const tick = () => t.textContent = mmss(now() - C.start); tick(); clearInterval(window._ctick); window._ctick = setInterval(tick, 1000); }
+    else clearInterval(window._ctick);
+  }
+
+  return {
+    render: () => (screens[ui.screen] || screens.c_list)(), modal, after, click,
+    addHints: n => { const w = W(); w.hints += n; saveW(w); },
+    creditText: () => { const a = activeVouchers(); return a.length ? `\nعندي رصيد ${a.reduce((x, v) => x + v.amount, 0)} ريال (قسائم: ${a.map(v => v.id).join("، ")})` : ""; }
+  };
+})();
+window.COOP = COOP;
+
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-stop]") && !e.target.closest("[data-act]")) return;
+  const el = e.target.closest("[data-act]"); if (!el || !el.dataset.act.startsWith("c_")) return;
+  COOP.click(el.dataset.act, el.dataset.v);
+});
+document.addEventListener("input", e => { if (e.target.dataset.cname !== undefined) ui.cnames[+e.target.dataset.cname] = e.target.value; });
+</script>
+
+</body>
+</html>
